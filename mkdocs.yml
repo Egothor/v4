@@ -1,6 +1,8 @@
 site_name: EGOTHOR v4
 site_url: !ENV MKDOCS_SITE_URL
 site_description: Search kernel, content analysis, document services, and regulated search applications.
+repo_url: https://github.com/Egothor/v4
+repo_name: Egothor/v4
 copyright: Copyright © 2026 Leo Galambos · Egothor project
 docs_dir: docs
 site_dir: build/mkdocs-site
