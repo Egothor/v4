@@ -1,0 +1,62 @@
+name: ${EGOTHOR_DEMO_PROJECT:-egothor-security-demo}
+
+services:
+  egothor-backend:
+    build:
+      context: ..
+      dockerfile: packaging/container/Containerfile
+    image: egothor-v4-backend:demo
+    user: "10001:10001"
+    read_only: true
+    environment:
+      EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX: ${EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX:-}
+      EGOTHOR_ZEROECHO_KEYRING_PASSWORD: ${EGOTHOR_ZEROECHO_KEYRING_PASSWORD:-}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    expose:
+      - "8080"
+    volumes:
+      - ${PWD}/demo/server.properties:/etc/egothor/server.properties:ro,Z
+      - state:/var/lib/egothor
+      - logs:/var/log/egothor
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        : "$${EGOTHOR_ZEROECHO_KEYRING_PASSWORD:?Set EGOTHOR_ZEROECHO_KEYRING_PASSWORD.}";
+        if [ ! -f /var/lib/egothor/security/identity.json ]; then
+          : "$${EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX:?Set EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX on first start.}";
+          printf '%s\n' "$$EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX" |
+            /opt/egothor/bin/egothor-server --config /etc/egothor/server.properties --init --bootstrap-token-stdin;
+        fi;
+        exec /opt/egothor/bin/egothor-server --config /etc/egothor/server.properties --daemon
+    networks:
+      - internal
+
+  egothor-gateway:
+    build:
+      context: ..
+      dockerfile: packaging/proxy/Containerfile
+    image: egothor-v4:demo
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "127.0.0.1:${EGOTHOR_DEMO_PORT:-8443}:8080"
+    volumes:
+      - ${PWD}/demo/runtime-config.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+    depends_on:
+      - egothor-backend
+    networks:
+      - internal
+
+networks:
+  internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.25.0/24
+
+volumes:
+  state:
+  logs:

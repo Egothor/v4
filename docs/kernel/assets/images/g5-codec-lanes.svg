@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 620" role="img" aria-labelledby="title description">
+  <title id="title">G5 document codec lanes for three example logical pages</title>
+  <desc id="description">A logical page descriptor holds first document ID, posting count and codec ID. Contiguous IDs need no document lane. A bitmap example stores a little-endian 64-bit word. A sparse delta example stores two Pack7 gaps. Every posting has a separate occurrence-count lane.</desc>
+  <defs>
+    <style>
+      .head{font:700 26px system-ui,sans-serif;fill:#123454}.sub{font:15px system-ui,sans-serif;fill:#52718b}
+      .rowhead{font:700 20px system-ui,sans-serif;fill:#163653}.note{font:15px system-ui,sans-serif;fill:#34556f}
+      .mono{font:700 18px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#14334e}
+      .small{font:14px system-ui,sans-serif;fill:#42617b}.lane{font:700 13px system-ui,sans-serif;letter-spacing:.07em;fill:#31526d}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1058" height="618" rx="22" fill="#f8fbff" stroke="#d7e5f1"/>
+  <text x="34" y="48" class="head">One logical page, three possible document lanes</text>
+  <text x="34" y="75" class="sub">The fixed-width page descriptor is in SLICE_DIRECTORY; colored byte lanes are in PAYLOAD.</text>
+  <rect x="34" y="100" width="992" height="64" rx="12" fill="#e7f0ff" stroke="#93b6d6"/>
+  <text x="52" y="124" class="lane">112-BYTE DESCRIPTOR</text>
+  <text x="52" y="151" class="mono">termIndex  |  payloadOffset  |  firstDocId  |  postingCount  |  docCodecId  |  lane offsets/lengths</text>
+
+  <rect x="34" y="185" width="992" height="116" rx="14" fill="#e7f7ef" stroke="#80bda0"/>
+  <text x="52" y="218" class="rowhead">3  ·  CONTIGUOUS_ALL</text>
+  <text x="52" y="246" class="note">IDs 100, 101, 102, 103  ·  firstDocId = 100, postingCount = 4</text>
+  <text x="52" y="279" class="lane">DOC LANE</text><text x="175" y="279" class="mono">∅</text>
+  <text x="455" y="279" class="lane">OCCURRENCE LANE</text><text x="653" y="279" class="mono">01 01 01 01</text>
+
+  <rect x="34" y="317" width="992" height="116" rx="14" fill="#e9f2ff" stroke="#8eafe0"/>
+  <text x="52" y="350" class="rowhead">2  ·  BITMAP</text>
+  <text x="52" y="378" class="note">IDs 100, 102, 104, 106  ·  set bit offsets 0, 2, 4, 6 in one 64-bit word</text>
+  <text x="52" y="411" class="lane">DOC LANE</text><text x="175" y="411" class="mono">55 00 00 00 00 00 00 00</text>
+  <text x="653" y="411" class="lane">VALUES</text><text x="736" y="411" class="mono">01 01 01 01</text>
+
+  <rect x="34" y="449" width="992" height="116" rx="14" fill="#fff1df" stroke="#d9b17c"/>
+  <text x="52" y="482" class="rowhead">1  ·  DELTA_PACK7</text>
+  <text x="52" y="510" class="note">IDs 100, 1000, 2000  ·  firstDocId = 100 in descriptor; gaps 900, 1000</text>
+  <text x="52" y="543" class="lane">DOC LANE</text><text x="175" y="543" class="mono">84 07 e8 07</text>
+  <text x="653" y="543" class="lane">VALUES</text><text x="736" y="543" class="mono">01 01 01</text>
+
+  <text x="35" y="600" class="small">The four-ID bitmap row illustrates byte placement; the default planner would choose a shorter delta lane for that particular set.</text>
+</svg>

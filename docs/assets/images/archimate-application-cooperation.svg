@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="270" viewBox="0 0 1000 270" role="img" aria-labelledby="title description">
+  <title id="title">Application cooperation in the source-enabled deployment</title>
+  <desc id="description">The gateway serves the web client. Search Server serves the gateway through its REST API. Document Server serves Search Server through its internal HTTP interface. Serving arrows point toward consumers.</desc>
+  <defs>
+    <marker id="serving" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 11 6 1 11" fill="none" stroke="#255979" stroke-width="1.7"/>
+    </marker>
+    <symbol id="component" viewBox="0 0 22 22">
+      <path d="M6 3h15v16H6zM2 6h8v4H2zm0 7h8v4H2z" fill="#e1f4fc" stroke="#255979" stroke-width="1.3"/>
+    </symbol>
+    <symbol id="interface" viewBox="0 0 22 22">
+      <path d="M1 11h8" stroke="#255979" stroke-width="1.5"/>
+      <circle cx="14" cy="11" r="5" fill="none" stroke="#255979" stroke-width="1.5"/>
+    </symbol>
+  </defs>
+  <rect x="1" y="1" width="998" height="268" rx="18" fill="#f3f8fc" stroke="#a8bfd0"/>
+  <g font-family="system-ui,sans-serif">
+    <text x="24" y="37" fill="#295574" font-size="16" font-weight="650">APPLICATION COOPERATION</text>
+    <g fill="#e1f4fc" stroke="#6895ae" stroke-width="1.4">
+      <rect x="24" y="69" width="198" height="131" rx="6"/>
+      <rect x="275" y="69" width="198" height="131" rx="6"/>
+      <rect x="526" y="69" width="198" height="131" rx="6"/>
+      <rect x="777" y="69" width="198" height="131" rx="6"/>
+    </g>
+    <g fill="#122d43" font-size="18" font-weight="700">
+      <text x="37" y="114">Web Client</text>
+      <text x="288" y="114">Gateway</text>
+      <text x="539" y="114">Search Server</text>
+      <text x="790" y="114">Document Server</text>
+    </g>
+    <g>
+      <use href="#component" x="188" y="79" width="22" height="22"/>
+      <use href="#component" x="439" y="79" width="22" height="22"/>
+      <use href="#component" x="690" y="79" width="22" height="22"/>
+      <use href="#component" x="941" y="79" width="22" height="22"/>
+    </g>
+    <text x="37" y="165" fill="#385a6d" font-size="14">Browser application</text>
+    <g fill="#fff" stroke="#6895ae" stroke-width="1.3">
+      <rect x="275" y="143" width="183" height="35" rx="4"/>
+      <rect x="526" y="143" width="183" height="35" rx="4"/>
+      <rect x="777" y="143" width="183" height="35" rx="4"/>
+    </g>
+    <g fill="#122d43" font-size="14" font-weight="600">
+      <text x="310" y="165">Same-origin HTTP</text>
+      <text x="561" y="165">Search and admin API</text>
+      <text x="812" y="165">Internal source API</text>
+    </g>
+    <g>
+      <use href="#interface" x="285" y="149" width="22" height="22"/>
+      <use href="#interface" x="536" y="149" width="22" height="22"/>
+      <use href="#interface" x="787" y="149" width="22" height="22"/>
+    </g>
+    <g fill="none" stroke="#255979" stroke-width="2" marker-end="url(#serving)">
+      <path d="M275 160H224"/><path d="M526 160H475"/><path d="M777 160H726"/>
+    </g>
+    <path d="M25 231h38" fill="none" stroke="#255979" stroke-width="2" marker-end="url(#serving)"/>
+    <text x="75" y="237" fill="#24445b" font-size="14">Serving · from exposed interface toward consumer</text>
+  </g>
+</svg>

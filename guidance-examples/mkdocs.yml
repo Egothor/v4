@@ -1,0 +1,97 @@
+site_name: EGOTHOR Guidance Examples
+docs_dir: docs
+site_dir: site
+
+nav:
+  - Home: index.md
+  - Getting started: getting-started.md
+  - Onboarding:
+      - Overview: onboarding/index.md
+      - First run: onboarding/first-run.md
+      - Read the first test: onboarding/read-the-first-test.md
+      - Understand the first output: onboarding/understand-the-first-output.md
+      - Modify a copy safely: onboarding/modify-a-copy-safely.md
+      - Next paths: onboarding/next-paths.md
+  - Concepts:
+      - Persistent index lifecycle: concepts/persistent-index-lifecycle.md
+      - Data model overview: concepts/data-model-overview.md
+      - Documents, keys, and metadata: concepts/documents-keys-and-metadata.md
+      - Identity vs evidence vs materialization: concepts/identity-vs-evidence-vs-materialization.md
+      - Logical state and storage surfaces: concepts/logical-state-and-storage-surfaces.md
+      - Storage variant overview: concepts/storage-variant-overview.md
+      - Search and result materialization: concepts/search-and-result-materialization.md
+      - DocumentKey mutations: concepts/document-key-mutations.md
+      - Cleanup and storage maintenance: concepts/cleanup-and-storage-maintenance.md
+  - Decision guides:
+      - Overview: decision-guides/index.md
+      - Choosing document identity: decision-guides/choosing-document-identity.md
+      - Choosing search entry point: decision-guides/choosing-search-entry-point.md
+      - Choosing mutation pattern: decision-guides/choosing-mutation-pattern.md
+      - Choosing cleanup usage: decision-guides/choosing-cleanup-usage.md
+  - Examples:
+      - Keyed documents and exact search: examples/index-keyed-exact.md
+      - Metadata-only documents and exact search: examples/index-metadata-exact.md
+      - Structured user-data input: examples/index-user-data.md
+      - DocumentKey lifecycle: examples/document-key-lifecycle.md
+      - Cleanup dry-run: examples/cleanup-dry-run.md
+      - Cleanup, storage visibility, and diagnostics: examples/cleanup-storage-diagnostics.md
+      - Failure diagnostics: examples/failure-diagnostics.md
+      - Documentation corpus exact search: examples/index-docs-corpus.md
+      - Document-server-backed docs demo: examples/document-server-docs-demo.md
+      - Search examples: examples/search-examples.md
+  - Cookbook:
+      - Cookbook index: cookbook/index.md
+      - Open or create persistent index: cookbook/create-or-open-persistent-index.md
+      - Load markdown documentation corpus: cookbook/load-markdown-documentation-corpus.md
+      - Index source markdown corpus: cookbook/index-source-markdown-corpus.md
+      - Index keyed documents: cookbook/index-keyed-documents.md
+      - Index metadata-only documents: cookbook/index-metadata-only-documents.md
+      - Run exact search: cookbook/run-exact-search.md
+      - Render search results: cookbook/render-search-results.md
+      - Delete and update by DocumentKey: cookbook/delete-and-update-by-document-key.md
+      - Run cleanup dry-run: cookbook/run-cleanup-dry-run.md
+      - Write a JUnit reproducer: cookbook/write-a-junit-reproducer.md
+  - Troubleshooting:
+      - Troubleshooting index: troubleshooting/index.md
+      - Open/reopen failures: troubleshooting/persistent-open-or-reopen-fails.md
+      - Search result is missing: troubleshooting/search-result-is-missing.md
+      - Metadata is not rendered: troubleshooting/metadata-is-not-rendered.md
+      - DocumentKey mutation mismatch: troubleshooting/document-key-mutation-does-not-match.md
+      - Cleanup dry-run misunderstood: troubleshooting/cleanup-dry-run-is-misunderstood.md
+      - Sensitive or local data in output: troubleshooting/output-contains-sensitive-or-local-data.md
+  - Testing and bug reports: testing/reproducible-bug-reports.md
+  - Reference:
+      - Command reference: reference/command-reference.md
+      - Example catalog: reference/example-catalog.md
+      - Public API boundaries: reference/public-api-boundaries.md
+      - Public contract vs implementation detail: reference/public-contract-vs-implementation-detail.md
+      - Glossary: reference/glossary.md
+      - Terminology index: reference/terminology-index.md
+      - Documentation style guide: reference/documentation-style-guide.md
+      - Adding a new example: reference/adding-a-new-example.md
+      - Example page template: reference/example-page-template.md
+      - Cookbook page template: reference/cookbook-page-template.md
+      - Troubleshooting page template: reference/troubleshooting-page-template.md
+      - Non-goals and limits: reference/non-goals-and-limits.md
+      - Source map: reference/source-map.md
+      - Diagram index: reference/diagram-index.md
+
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.superfences:
+      preserve_tabs: true
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+plugins:
+  - search

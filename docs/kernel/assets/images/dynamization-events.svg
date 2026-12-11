@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 760" role="img" aria-labelledby="title description">
+  <title id="title">When dynamization runs relative to mutation publication</title>
+  <desc id="description">An effective mutation follows either a pre-publication transaction planner and publishes one generation, or first publishes a primary generation and then, only with an enabled lifecycle policy and executable plan, publishes a separate maintenance generation.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#52718b" stroke-width="1.8"/></marker>
+    <style>
+      .title{font:700 24px system-ui,sans-serif;fill:#123454}.subtitle{font:15px system-ui,sans-serif;fill:#4c6982}
+      .lane{font:700 15px system-ui,sans-serif;letter-spacing:.07em}.name{font:700 19px system-ui,sans-serif;fill:#123454}
+      .detail{font:16px system-ui,sans-serif;fill:#3e5c72}.line{fill:none;stroke:#52718b;stroke-width:2.4;marker-end:url(#arrow)}
+      .step{fill:#fff;stroke:#a8c0d5;stroke-width:1.5}.tx{fill:#e7f0ff;stroke:#7ca5d5;stroke-width:1.5}
+      .pub{fill:#e5f6ef;stroke:#72b89d;stroke-width:1.5}.maint{fill:#fff0d9;stroke:#d9aa67;stroke-width:1.5}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="818" height="758" rx="22" fill="#f8fbff" stroke="#d7e5f1"/>
+  <text x="30" y="43" class="title">When can a replacement be published?</text>
+  <text x="30" y="69" class="subtitle">Event classification determines whether planning precedes or follows the primary mutation.</text>
+  <rect x="229" y="94" width="362" height="68" rx="12" class="step"/>
+  <text x="291" y="136" class="name">Effective document mutation</text>
+  <path d="M410 162V203M410 203H210V230M410 203H610V230" class="line"/>
+
+  <rect x="30" y="232" width="360" height="112" rx="13" class="tx"/>
+  <text x="50" y="254" class="lane" fill="#37649b">PRE-PUBLICATION TRANSACTION</text>
+  <text x="50" y="282" class="name">Plan before commit</text>
+  <text x="50" y="307" class="detail">Active, pending-delete, and ghost views</text>
+  <text x="50" y="331" class="detail">can form flat compatible merge groups.</text>
+  <rect x="430" y="232" width="360" height="112" rx="13" class="pub"/>
+  <text x="450" y="254" class="lane" fill="#9a671e">POST-PUBLICATION LIFECYCLE</text>
+  <text x="450" y="282" class="name">Publish primary mutation</text>
+  <text x="450" y="307" class="detail">The new barrel or live-docs change is</text>
+  <text x="450" y="331" class="detail">already visible to new readers.</text>
+
+  <path d="M210 344V388M610 344V388" class="line"/>
+  <rect x="30" y="390" width="360" height="88" rx="13" class="pub"/>
+  <text x="50" y="427" class="name">Publish one generation</text>
+  <text x="50" y="454" class="detail">Mutation and selected merges are atomic.</text>
+  <rect x="430" y="390" width="360" height="88" rx="13" class="maint"/>
+  <text x="450" y="427" class="name">Check opt-in lifecycle policy</text>
+  <text x="450" y="454" class="detail">Disabled by default; trigger-specific.</text>
+  <path d="M610 478V516" class="line"/>
+  <rect x="430" y="518" width="360" height="96" rx="13" class="maint"/>
+  <text x="450" y="552" class="name">Plan and validate</text>
+  <text x="450" y="579" class="detail">Read snapshot; enforce group, source,</text>
+  <text x="450" y="602" class="detail">and compaction bounds.</text>
+  <path d="M610 614V650" class="line"/>
+  <rect x="430" y="651" width="360" height="75" rx="13" class="pub"/>
+  <text x="450" y="686" class="name">Optional second generation</text>
+  <text x="450" y="710" class="detail">Only if an executable plan exists.</text>
+  <rect x="30" y="521" width="360" height="205" rx="13" fill="#eef3f8" stroke="#b8cbdc"/>
+  <text x="50" y="556" class="name">Readers stay consistent</text>
+  <text x="50" y="588" class="detail">A reader pinned to the old manifest</text>
+  <text x="50" y="613" class="detail">continues to see its old barrels.</text>
+  <text x="50" y="647" class="detail">New readers see the newly published</text>
+  <text x="50" y="672" class="detail">generation. Obsolete files are</text>
+  <text x="50" y="697" class="detail">reclaimed later.</text>
+</svg>

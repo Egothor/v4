@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 650" role="img" aria-labelledby="title description">
+  <title id="title">G5 112-byte logical-page descriptor and its addressed payload lanes</title>
+  <desc id="description">The slice directory stores a fixed 112-byte record. Byte groups identify owner and placement, lengths and codecs, posting count and document bounds, then three lane offsets and lengths. The payload region separately contains document, value, and optional position-reference lanes.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#477095" stroke-width="1.7"/></marker>
+    <style>
+      .title{font:700 25px system-ui,sans-serif;fill:#123454}.sub{font:15px system-ui,sans-serif;fill:#4c6982}
+      .head{font:700 17px system-ui,sans-serif;fill:#1e4d78}.offset{font:700 16px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#265b8d}
+      .field{font:16px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#183b5a}.desc{font:15px system-ui,sans-serif;fill:#35566e}
+      .lane{font:700 17px system-ui,sans-serif;fill:#164932}.equation{font:700 16px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#fff}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1038" height="648" rx="22" fill="#f8fbff" stroke="#d7e5f1"/>
+  <text x="32" y="45" class="title">A logical page has two locations: descriptor and bytes</text>
+  <text x="32" y="72" class="sub">A term record points to this descriptor; its payloadOffset then addresses the encoded lanes.</text>
+  <rect x="32" y="105" width="575" height="470" rx="13" fill="#e7f0ff" stroke="#91b3d5"/>
+  <text x="52" y="139" class="head">SLICE_DIRECTORY · one 112-byte fixed-width record</text>
+  <text x="52" y="173" class="offset">0–15</text><text x="130" y="173" class="field">termIndex · physicalPageIndex</text>
+  <text x="130" y="197" class="desc">payloadOffset · page budget offset</text>
+  <path d="M52 214H584" stroke="#b3cbe3"/>
+  <text x="52" y="241" class="offset">16–31</text><text x="130" y="241" class="field">logicalLength · payloadLength</text>
+  <text x="130" y="265" class="desc">structuralBytes=112 · docCodecId</text>
+  <path d="M52 282H584" stroke="#b3cbe3"/>
+  <text x="52" y="309" class="offset">32–47</text><text x="130" y="309" class="field">valueCodecId · positionMode</text>
+  <text x="130" y="333" class="desc">flags · postingCount</text>
+  <path d="M52 350H584" stroke="#b3cbe3"/>
+  <text x="52" y="377" class="offset">48–63</text><text x="130" y="377" class="field">base · first · last · next-first</text>
+  <text x="130" y="401" class="desc">barrel-local document-ID bounds</text>
+  <path d="M52 418H584" stroke="#b3cbe3"/>
+  <text x="52" y="445" class="offset">64–95</text><text x="130" y="445" class="field">doc/value/position lane intervals</text>
+  <text x="130" y="469" class="desc">each interval is offset + length</text>
+  <path d="M52 486H584" stroke="#b3cbe3"/>
+  <text x="52" y="513" class="offset">96–111</text><text x="130" y="513" class="field">two reserved 64-bit words</text>
+  <text x="130" y="540" class="desc">all fields little-endian; reserved values zero</text>
+
+  <path d="M607 170H652" fill="none" stroke="#477095" stroke-width="2.4" marker-end="url(#arrow)"/>
+  <rect x="654" y="105" width="354" height="470" rx="13" fill="#e6f5ee" stroke="#8ac4a9"/>
+  <text x="675" y="139" class="head">PAYLOAD · separate byte region</text>
+  <text x="675" y="173" class="desc">page starts at PAYLOAD + payloadOffset</text>
+  <rect x="675" y="205" width="312" height="89" rx="10" fill="#d2eddf" stroke="#6eaf8f"/>
+  <text x="694" y="237" class="lane">1 · Document-ID lane</text>
+  <text x="694" y="265" class="desc">codec 1 delta · 2 bitmap · 3 contiguous</text>
+  <rect x="675" y="304" width="312" height="89" rx="10" fill="#d2eddf" stroke="#6eaf8f"/>
+  <text x="694" y="336" class="lane">2 · Occurrence-count lane</text>
+  <text x="694" y="364" class="desc">one positive Pack7 value per posting</text>
+  <rect x="675" y="403" width="312" height="89" rx="10" fill="#d2eddf" stroke="#6eaf8f"/>
+  <text x="694" y="435" class="lane">3 · Optional position lane</text>
+  <text x="694" y="463" class="desc">external offsets or mixed records</text>
+  <text x="675" y="535" class="desc">No descriptor bytes are duplicated here.</text>
+  <rect x="32" y="594" width="976" height="36" rx="8" fill="#123454"/>
+  <text x="49" y="618" class="equation">fileAddress(lane) = payloadRegionStart + payloadOffset + laneOffset</text>
+</svg>

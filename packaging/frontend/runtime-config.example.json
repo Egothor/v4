@@ -1,0 +1,10 @@
+{
+  "schema": "egothor.runtime-config.v1",
+  "deploymentName": "EGOTHOR v4 reference deployment",
+  "documentationLinks": [
+    {
+      "label": "Deployment guide",
+      "href": "/docs/web-client/"
+    }
+  ]
+}

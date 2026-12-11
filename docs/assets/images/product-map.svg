@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 418" role="img" aria-labelledby="title description">
+  <title id="title">EGOTHOR product boundaries</title>
+  <desc id="description">Document Store, Search Server, Web Client and Integrations occupy the product layer. Search Kernel and Analysis and Extraction form the reusable Java foundation. The groups represent component boundaries.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1">
+      <stop stop-color="#08172a"/>
+      <stop offset="1" stop-color="#122b46"/>
+    </linearGradient>
+    <linearGradient id="panel" x2="0" y2="1">
+      <stop stop-color="#172d47"/>
+      <stop offset="1" stop-color="#0e2035"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#90b5d7" opacity=".095"/>
+    </pattern>
+    <style>
+      .band{fill:#070f21;fill-opacity:.46;stroke:#37516f}
+      .panel{fill:url(#panel);stroke:#425c7b}
+      .icon{fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+      .group{font:700 13px system-ui,sans-serif;letter-spacing:1.8px;fill:#b5cbe4}
+      .name{font:700 22px system-ui,sans-serif;fill:#f4f8ff;letter-spacing:-.4px}
+      .detail{font:15px system-ui,sans-serif;fill:#c0d0e5}
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="1238" height="416" rx="22" fill="url(#background)" stroke="#37516f"/>
+  <rect x="2" y="2" width="1236" height="414" rx="21" fill="url(#grid)"/>
+
+  <rect class="band" x="30" y="25" width="1180" height="199" rx="16"/>
+  <text class="group" x="51" y="56">PRODUCT SERVICES AND APPLICATIONS</text>
+
+  <g transform="translate(50 74)">
+    <rect class="panel" width="272" height="131" rx="12"/>
+    <rect x="17" y="15" width="34" height="34" rx="9" fill="#326396" fill-opacity=".4"/>
+    <path class="icon" stroke="#94ceff" d="M25 25h18v15H25zM25 30h18m-14-2h1m-1 6h10m-10 3h7"/>
+    <text class="name" x="17" y="78">Document Store</text>
+    <text class="detail" x="17" y="105">Source versions and disclosure</text>
+  </g>
+  <g transform="translate(339 74)">
+    <rect class="panel" width="272" height="131" rx="12"/>
+    <rect x="17" y="15" width="34" height="34" rx="9" fill="#9d405f" fill-opacity=".38"/>
+    <path class="icon" stroke="#ffb5c6" d="M34 22l9 4v7c0 4-5 8-9 10-4-2-9-6-9-10v-7zM30 33l3 3 6-7"/>
+    <text class="name" x="17" y="78">Search Server</text>
+    <text class="detail" x="17" y="105">Search API, index policy and audit</text>
+  </g>
+  <g transform="translate(628 74)">
+    <rect class="panel" width="272" height="131" rx="12"/>
+    <rect x="17" y="15" width="34" height="34" rx="9" fill="#946521" fill-opacity=".42"/>
+    <path class="icon" stroke="#ffda91" d="M25 25h18v15H25zM25 30h18m-14-2h1m2 6h7m-7 3h5"/>
+    <text class="name" x="17" y="78">Web Client</text>
+    <text class="detail" x="17" y="105">Browser search and administration</text>
+  </g>
+  <g transform="translate(917 74)">
+    <rect class="panel" width="272" height="131" rx="12"/>
+    <rect x="17" y="15" width="34" height="34" rx="9" fill="#51773b" fill-opacity=".43"/>
+    <path class="icon" stroke="#c7ed9f" d="M25 28h7l4 4h7M25 38h7l4-4h7m-18-8v4m0 6v4m18-10v6"/>
+    <text class="name" x="17" y="78">Integrations</text>
+    <text class="detail" x="17" y="105">Indexing tools and adapters</text>
+  </g>
+
+  <rect class="band" x="30" y="241" width="1180" height="151" rx="16"/>
+  <text class="group" x="51" y="272">REUSABLE JAVA FOUNDATION</text>
+
+  <g transform="translate(50 290)">
+    <rect class="panel" width="561" height="82" rx="12"/>
+    <rect x="18" y="20" width="42" height="42" rx="11" fill="#6758a5" fill-opacity=".42"/>
+    <path class="icon" stroke="#cec0ff" d="M28 34l11-6 11 6-11 6zM28 41l11 6 11-6m-22 7 11 6 11-6"/>
+    <text class="name" x="78" y="35">Search Kernel</text>
+    <text class="detail" x="78" y="60">Persistent indexes, query execution and scoring</text>
+  </g>
+  <g transform="translate(628 290)">
+    <rect class="panel" width="561" height="82" rx="12"/>
+    <rect x="18" y="20" width="42" height="42" rx="11" fill="#247a7b" fill-opacity=".4"/>
+    <path class="icon" stroke="#81e8db" d="M28 31h22M28 41h14m-14 10h22m-4-13 4 3-4 3"/>
+    <text class="name" x="78" y="35">Analysis &amp; Extraction</text>
+    <text class="detail" x="78" y="60">Source extraction, tokenization and analyzers</text>
+  </g>
+</svg>

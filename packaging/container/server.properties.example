@@ -1,0 +1,40 @@
+# EGOTHOR Theta Appendix A single-node container example.
+# Copy this file to an operator-owned server.properties file and mount it read-only at
+# /etc/egothor/server.properties. Values are examples only; do not store secrets in this file.
+
+# Production runtime mode rejects DEVELOPMENT_INSECURE access posture. Container gateway profiles
+# bind on the internal container network so the separate gateway container can reach the backend.
+server.runtimeMode=PRODUCTION
+access.mode=REQUIRED
+
+# Container state root. Mount this path as a writable volume owned by UID/GID 10001:10001.
+server.root=/var/lib/egothor
+
+# Do not publish this backend port directly to clients in compose/gateway profiles.
+server.bindHost=0.0.0.0
+server.port=8080
+
+# Trusted reverse-proxy identity propagation. The deterministic I24 compose network uses
+# 10.89.24.0/24 for gateway-to-backend traffic; loopback is retained for the same-network-namespace
+# Appendix A example.
+trustedProxy.enabled=true
+trustedProxy.trustedSources=loopback,10.89.24.0/24
+trustedProxy.externalProviderId=trusted-proxy-mtls
+
+# Bounded operational runtime logs. These are separate from T8 audit segments and chain state.
+# Mount /var/log/egothor as a writable volume owned by UID/GID 10001:10001.
+operationalLogs.enabled=true
+operationalLogs.filePattern=/var/log/egothor/egothor-runtime-%g.log
+operationalLogs.maxFileBytes=16777216
+operationalLogs.rotatedFileCount=8
+operationalLogs.append=true
+
+# T19 index auto-start and ownership quotas. Tune for local capacity after operator testing.
+index.maxAutoStartedIndexes=32
+index.maxOwnedIndexesPerSubject=128
+index.maxAutoStartedOwnedIndexesPerSubject=16
+
+# Key/provider custody notes:
+# - Server-owned bootstrap ZeroEcho keyring state is under /var/lib/egothor/security.
+# - Monitored key/provider import handoff is /var/lib/egothor/imports.
+# - Production KMS/HSM runtime integration is not implemented by Appendix A.

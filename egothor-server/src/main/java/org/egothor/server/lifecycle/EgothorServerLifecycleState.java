@@ -1,0 +1,67 @@
+/* *****************************************************************************
+ * BSD 4-Clause License
+ *
+ * Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+ * LinkedIn: https://www.linkedin.com/in/leo-galambos/
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * 3. All advertising materials mentioning features or use of this software must
+ *    display the following acknowledgement:
+ *    This product includes software developed by Leo Galambos.
+ *
+ * 4. Neither the name of the copyright holder nor the names of contributors may
+ *    be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *****************************************************************************/
+
+package org.egothor.server.lifecycle;
+
+/**
+ * Lifecycle state of the EGOTHOR server application shell.
+ *
+ * <p>The state model is deliberately small for T3. Later milestones may add richer operational
+ * health and service status details without changing the basic start/readiness/stop contract.</p>
+ */
+public enum EgothorServerLifecycleState {
+
+    /**
+     * The application object exists but has not successfully started.
+     */
+    CREATED,
+
+    /**
+     * The application has started successfully and is ready according to the T3 shell contract.
+     */
+    RUNNING,
+
+    /**
+     * Application startup failed. Readiness is false and restart is not attempted by T3.
+     */
+    FAILED,
+
+    /**
+     * The application has stopped. Starting after this state is rejected.
+     */
+    STOPPED
+}

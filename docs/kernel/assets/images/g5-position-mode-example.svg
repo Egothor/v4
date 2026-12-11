@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 460" role="img" aria-labelledby="title desc">
+  <title id="title">Calculated G5 mixed positional page and companion positions file</title>
+  <desc id="desc">For documents zero and one, the contiguous document lane is empty and the occurrence lane contains 01 14. The mixed position lane has selector 01, inline record 01 03, and four-byte external reference 80 00 00 00. That reference points to offset 128 of the companion positions file, whose only record is 14 05 followed by nineteen 02 bytes.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f6f8fc}.panel{fill:#fff;stroke:#bfccdc;stroke-width:1.5}.head{fill:#142b49}
+      .name{fill:#fff;font:700 19px system-ui,sans-serif}.label{fill:#173455;font:700 15px system-ui,sans-serif}
+      .small{fill:#425571;font:14px system-ui,sans-serif}.byte{fill:#132c49;font:700 17px ui-monospace,monospace}
+      .doc{fill:#dcecff;stroke:#4181bc}.value{fill:#d8f3e7;stroke:#168358}
+      .selector{fill:#ffecd5;stroke:#c97922}.inline{fill:#eee4fb;stroke:#8054b7}
+      .external{fill:#ffe6e5;stroke:#cb6262}.line{stroke:#697b91;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0 L10 4 L0 8 Z" fill="#697b91"/></marker>
+  </defs>
+  <rect class="bg" width="760" height="460" rx="16"/>
+  <rect class="panel" x="20" y="20" width="720" height="247" rx="12"/>
+  <path class="head" d="M32 20H728Q740 20 740 32V62H20V32Q20 20 32 20Z"/>
+  <text class="name" x="36" y="47">.gdbb · one logical page</text>
+  <text class="small" x="36" y="87">112-byte descriptor in SLICE_DIRECTORY · lanes below in PAYLOAD</text>
+  <rect class="doc" x="36" y="105" width="128" height="94" rx="7"/>
+  <text class="label" x="47" y="132">Doc IDs</text>
+  <text class="byte" x="47" y="160">∅</text>
+  <text class="small" x="47" y="184">0, 1 · codec 3</text>
+  <rect class="value" x="176" y="105" width="128" height="94" rx="7"/>
+  <text class="label" x="187" y="132">Counts</text>
+  <text class="byte" x="187" y="160">01 14</text>
+  <text class="small" x="187" y="184">2 bytes</text>
+  <rect class="selector" x="316" y="105" width="114" height="94" rx="7"/>
+  <text class="label" x="327" y="132">Selector</text>
+  <text class="byte" x="327" y="160">01</text>
+  <text class="small" x="327" y="184">bit 0 inline</text>
+  <rect class="inline" x="442" y="105" width="122" height="94" rx="7"/>
+  <text class="label" x="453" y="132">Posting 0</text>
+  <text class="byte" x="453" y="160">01 03</text>
+  <text class="small" x="453" y="184">position [3]</text>
+  <rect class="external" x="576" y="105" width="148" height="94" rx="7"/>
+  <text class="label" x="587" y="132">Posting 1</text>
+  <text class="byte" x="587" y="160">80 00 00 00</text>
+  <text class="small" x="587" y="184">offset 128 →</text>
+  <text class="small" x="36" y="228">Lane offsets [0,0) · [0,2) · [2,9)      Page charge: 112 + 9 = 121 bytes</text>
+  <path class="line" d="M650 200V293H380V310"/>
+  <rect class="panel" x="20" y="316" width="720" height="124" rx="12"/>
+  <path class="head" d="M32 316H728Q740 316 740 328V355H20V328Q20 316 32 316Z"/>
+  <text class="name" x="36" y="342">.gdbpos · optimized sidecar</text>
+  <rect class="external" x="36" y="370" width="164" height="53" rx="6"/>
+  <text class="label" x="47" y="394">Header · 128 B</text>
+  <rect class="inline" x="212" y="370" width="336" height="53" rx="6"/>
+  <text class="label" x="223" y="393">Posting 1 record · 21 B</text>
+  <text class="byte" x="223" y="414">14 05 · 19 × 02</text>
+  <rect class="external" x="560" y="370" width="164" height="53" rx="6"/>
+  <text class="label" x="571" y="394">Footer · 32 B</text>
+</svg>

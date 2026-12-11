@@ -1,0 +1,94 @@
+{
+  "schema": "egothor.security-demo.v1",
+  "deployment": {
+    "projectName": "egothor-security-demo",
+    "port": 8443
+  },
+  "admin": {
+    "username": "admin",
+    "passwordEnv": "EGOTHOR_DEMO_ADMIN_PASSWORD"
+  },
+  "readers": [
+    {
+      "subjectId": "sub-00000000-0000-0000-0000-000000000101",
+      "username": "reader-public",
+      "passwordEnv": "EGOTHOR_DEMO_PUBLIC_PASSWORD",
+      "displayName": "Public reader",
+      "clearance": "PUBLIC",
+      "integrity": "LOW"
+    },
+    {
+      "subjectId": "sub-00000000-0000-0000-0000-000000000102",
+      "username": "reader-approved",
+      "passwordEnv": "EGOTHOR_DEMO_APPROVED_PASSWORD",
+      "displayName": "Approved internal reader",
+      "clearance": "INTERNAL",
+      "integrity": "APPROVED"
+    },
+    {
+      "subjectId": "sub-00000000-0000-0000-0000-000000000103",
+      "username": "reader-internal",
+      "passwordEnv": "EGOTHOR_DEMO_INTERNAL_PASSWORD",
+      "displayName": "Internal ordinary reader",
+      "clearance": "INTERNAL",
+      "integrity": "LOW"
+    }
+  ],
+  "indexers": [
+    {
+      "subjectId": "sub-00000000-0000-0000-0000-000000000201",
+      "displayName": "Public documentation indexer",
+      "clearance": "PUBLIC",
+      "keyReferenceId": "api-key-demo-public-indexer"
+    },
+    {
+      "subjectId": "sub-00000000-0000-0000-0000-000000000202",
+      "displayName": "Internal documentation indexer",
+      "clearance": "INTERNAL",
+      "keyReferenceId": "api-key-demo-internal-indexer"
+    }
+  ],
+  "indexes": [
+    {
+      "id": "idx-demo-public-low",
+      "name": "Public documentation",
+      "clearance": "PUBLIC",
+      "integrity": "LOW",
+      "indexer": "sub-00000000-0000-0000-0000-000000000201",
+      "maxDocuments": 24,
+      "sources": ["README.md", "docs/search-server/deployment.md", "docs/search-server/administration.md", "docs/search-server/operations.md"]
+    },
+    {
+      "id": "idx-demo-public-approved",
+      "name": "Approved public architecture",
+      "clearance": "PUBLIC",
+      "integrity": "APPROVED",
+      "indexer": "sub-00000000-0000-0000-0000-000000000201",
+      "maxDocuments": 24,
+      "sources": ["docs/kernel/persistence.md", "docs/search-server/architecture.md", "docs/document-store/architecture.md", "docs/web-client/architecture.md"]
+    },
+    {
+      "id": "idx-demo-internal-low",
+      "name": "Internal-labelled operations example",
+      "clearance": "INTERNAL",
+      "integrity": "LOW",
+      "indexer": "sub-00000000-0000-0000-0000-000000000202",
+      "maxDocuments": 24,
+      "sources": ["docs/search-server/logging-and-audit-retention.md", "docs/search-server/standalone-restart.md", "docs/document-store/backup-and-restore.md", "docs/document-store/operations.md"]
+    }
+  ],
+  "metaIndexes": [
+    {
+      "id": "meta-demo-all",
+      "name": "Documentation by current clearance",
+      "description": "Shows only physical members currently authorized for the reader.",
+      "members": ["idx-demo-public-low", "idx-demo-public-approved", "idx-demo-internal-low"]
+    },
+    {
+      "id": "meta-demo-approved",
+      "name": "Approved documentation",
+      "description": "Approved integrity documentation visible at the current clearance.",
+      "members": ["idx-demo-public-approved"]
+    }
+  ]
+}

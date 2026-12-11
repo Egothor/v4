@@ -1,0 +1,577 @@
+<!--
+  BSD 4-Clause License
+
+  Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+  LinkedIn: https://www.linkedin.com/in/leo-galambos/
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+
+  3. All advertising materials mentioning features or use of this software must
+     display the following acknowledgement:
+     This product includes software developed by Leo Galambos.
+
+  4. Neither the name of the copyright holder nor the names of contributors may
+     be used to endorse or promote products derived from this software without
+     specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+
+<section class="search-shell" [attr.aria-label]="'search.introductionLabel' | egothorTranslate">
+  @if (language$ | async; as language) {
+  <div class="search-header" role="region" [attr.aria-label]="'search.introductionLabel' | egothorTranslate">
+    <figure class="search-banner" aria-hidden="true">
+      <img src="/assets/brand/Ev4-banner-light.png" alt="">
+    </figure>
+  </div>
+
+  @if (sessionState$ | async; as sessionState) {
+    @if (indexListState$ | async; as indexListState) {
+      @if (searchState$ | async; as searchState) {
+      @if (authState$ | async; as authState) {
+      @if (recoveryState$ | async; as recoveryState) {
+      @if (authCapabilitiesState$ | async; as authCapabilitiesState) {
+      @if (loginPanelOpen) {
+        <section class="login-panel" aria-labelledby="login-title">
+          <div class="section-heading">
+            <h2 id="login-title">{{ 'login.title' | egothorTranslate }}</h2>
+            <div class="auth-actions">
+              @if (sessionState.kind === 'anonymous'
+                  && (selfServiceRecoveryRequestAvailable(authCapabilitiesState)
+                      || recoveryCapabilityAvailable(authCapabilitiesState))) {
+                <button
+                  class="ui-button ui-button--text"
+                  type="button"
+                  (click)="showRecoveryPanel(authCapabilitiesState)">
+                  {{ 'session.recoverAccess' | egothorTranslate }}
+                </button>
+              }
+              <button class="ui-button ui-button--text" type="button" (click)="hideLoginPanel()">{{ 'login.cancel' | egothorTranslate }}</button>
+            </div>
+          </div>
+          <div class="oidc-provider-list" [attr.aria-label]="'login.externalProviders' | egothorTranslate">
+            <button
+              class="ui-button ui-button--provider"
+              type="button"
+              (click)="startOidcLogin(authCapabilitiesState, 'MICROSOFT_ENTRA')"
+              [disabled]="!oidcProviderAvailable(authCapabilitiesState, 'MICROSOFT_ENTRA')">
+              {{ 'login.microsoft' | egothorTranslate }}
+              <span>{{ oidcProviderDisabledText(authCapabilitiesState, 'MICROSOFT_ENTRA', language) }}</span>
+            </button>
+            <button
+              class="ui-button ui-button--provider"
+              type="button"
+              (click)="startOidcLogin(authCapabilitiesState, 'GOOGLE')"
+              [disabled]="!oidcProviderAvailable(authCapabilitiesState, 'GOOGLE')">
+              {{ 'login.google' | egothorTranslate }}
+              <span>{{ oidcProviderDisabledText(authCapabilitiesState, 'GOOGLE', language) }}</span>
+            </button>
+            <button
+              class="ui-button ui-button--provider"
+              type="button"
+              (click)="startOidcLogin(authCapabilitiesState, 'GENERIC_OIDC')"
+              [disabled]="!oidcProviderAvailable(authCapabilitiesState, 'GENERIC_OIDC')">
+              {{ 'login.genericOidc' | egothorTranslate }}
+              <span>{{ oidcProviderDisabledText(authCapabilitiesState, 'GENERIC_OIDC', language) }}</span>
+            </button>
+            <button
+              class="ui-button ui-button--provider"
+              type="button"
+              (click)="startSamlLogin(authCapabilitiesState)"
+              [disabled]="!samlProviderAvailable(authCapabilitiesState)">
+              {{ 'login.saml' | egothorTranslate }}
+              <span>{{ samlProviderDisabledText(authCapabilitiesState, language) }}</span>
+            </button>
+          </div>
+          @if (localLoginCapabilityAvailable(authCapabilitiesState)) {
+          <form class="login-form" [attr.aria-label]="'login.localForm' | egothorTranslate" (submit)="submitLogin(authCapabilitiesState); $event.preventDefault()">
+            <label class="form-field">
+              <span>{{ 'login.username' | egothorTranslate }}</span>
+              <input
+                name="username"
+                type="text"
+                autocomplete="username"
+                [value]="loginUsername"
+                (input)="updateLoginUsername($event)">
+            </label>
+
+            <label class="form-field">
+              <span>{{ 'login.password' | egothorTranslate }}</span>
+              <input
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                [value]="loginPassword"
+                (input)="updateLoginPassword($event)">
+            </label>
+
+            <label class="form-field">
+              <span>{{ 'login.totp' | egothorTranslate }}</span>
+              <input
+                name="totpCode"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                [value]="loginTotpCode"
+                (input)="updateLoginTotpCode($event)">
+            </label>
+
+            <button class="ui-button ui-button--primary form-action" type="submit" [disabled]="loginDisabled(authState)">
+              @if (authState.kind === 'loading' && authState.action === 'login') {
+                {{ 'login.signingIn' | egothorTranslate }}
+              } @else {
+                {{ 'session.signIn' | egothorTranslate }}
+              }
+            </button>
+          </form>
+          }
+        </section>
+      }
+
+      @if (recoveryPanelOpen
+          && sessionState.kind === 'anonymous'
+          && (selfServiceRecoveryRequestAvailable(authCapabilitiesState)
+              || recoveryCapabilityAvailable(authCapabilitiesState))) {
+        <section class="recovery-panel" aria-labelledby="recovery-title">
+          <div class="section-heading">
+            <h2 id="recovery-title">{{ 'recovery.title' | egothorTranslate }}</h2>
+            <button class="ui-button ui-button--text" type="button" (click)="hideRecoveryPanel()">{{ 'login.cancel' | egothorTranslate }}</button>
+          </div>
+
+          @if (selfServiceRecoveryRequestAvailable(authCapabilitiesState)) {
+            <form
+              class="recovery-request-form"
+              [attr.aria-label]="'recovery.requestForm' | egothorTranslate"
+              (submit)="submitRecoveryRequest(authCapabilitiesState); $event.preventDefault()">
+              <div>
+                <h3>{{ 'recovery.requestTitle' | egothorTranslate }}</h3>
+                <p>
+                  {{ 'recovery.requestText' | egothorTranslate }}
+                </p>
+              </div>
+              <label class="form-field">
+                <span>{{ 'login.username' | egothorTranslate }}</span>
+                <input
+                  name="recoveryUsername"
+                  type="text"
+                  autocomplete="username"
+                  maxlength="128"
+                  [value]="recoveryUsername"
+                  (input)="updateRecoveryUsername($event)">
+              </label>
+              <button class="ui-button ui-button--primary form-action" type="submit" [disabled]="recoveryRequestDisabled(recoveryState)">
+                @if (recoveryState.kind === 'loading') {
+                  {{ 'recovery.requesting' | egothorTranslate }}
+                } @else {
+                  {{ 'recovery.requestButton' | egothorTranslate }}
+                }
+              </button>
+            </form>
+          } @else {
+            <div class="recovery-section">
+              <h3>{{ 'recovery.requestTitle' | egothorTranslate }}</h3>
+              <p>{{ 'recovery.selfServiceUnavailable' | egothorTranslate }}</p>
+            </div>
+          }
+
+          @if (recoveryCapabilityAvailable(authCapabilitiesState)) {
+            <div class="recovery-section">
+              <h3>{{ 'recovery.completeTitle' | egothorTranslate }}</h3>
+              @if (recoveryCompletionStep === 'confirm') {
+                <form
+                  class="recovery-confirm-form"
+                  [attr.aria-label]="'recovery.confirmForm' | egothorTranslate"
+                  (submit)="submitRecoveryConfirm(authCapabilitiesState); $event.preventDefault()">
+                  <p>{{ 'recovery.confirmText' | egothorTranslate }}</p>
+                  <label class="form-field">
+                    <span>{{ 'login.username' | egothorTranslate }}</span>
+                    <input
+                      name="recoveryConfirmUsername"
+                      type="text"
+                      autocomplete="username"
+                      maxlength="128"
+                      [value]="recoveryConfirmUsername"
+                      (input)="updateRecoveryConfirmUsername($event)">
+                  </label>
+                  <label class="form-field">
+                    <span>{{ 'recovery.code' | egothorTranslate }}</span>
+                    <input
+                      name="recoverySecret"
+                      type="password"
+                      autocomplete="one-time-code"
+                      maxlength="256"
+                      [value]="recoverySecret"
+                      (input)="updateRecoverySecret($event)">
+                  </label>
+                  <button class="ui-button ui-button--primary form-action" type="submit" [disabled]="recoveryActionDisabled(recoveryState)">
+                    @if (recoveryState.kind === 'loading' && recoveryState.action === 'confirm') {
+                      {{ 'recovery.requesting' | egothorTranslate }}
+                    } @else {
+                      {{ 'recovery.continue' | egothorTranslate }}
+                    }
+                  </button>
+                </form>
+              }
+
+              @if (recoveryCompletionStep === 'password') {
+                <form
+                  class="recovery-password-form"
+                  [attr.aria-label]="'recovery.passwordForm' | egothorTranslate"
+                  (submit)="submitRecoveryPassword(authCapabilitiesState); $event.preventDefault()">
+                  <p>{{ 'recovery.passwordText' | egothorTranslate }}</p>
+                  <label class="form-field">
+                    <span>{{ 'recovery.newPassword' | egothorTranslate }}</span>
+                    <input
+                      name="recoveryNewPassword"
+                      type="password"
+                      autocomplete="new-password"
+                      maxlength="256"
+                      [value]="recoveryNewPassword"
+                      (input)="updateRecoveryNewPassword($event)">
+                  </label>
+                  <label class="form-field">
+                    <span>{{ 'recovery.confirmPassword' | egothorTranslate }}</span>
+                    <input
+                      name="recoveryNewPasswordConfirm"
+                      type="password"
+                      autocomplete="new-password"
+                      maxlength="256"
+                      [value]="recoveryNewPasswordConfirm"
+                      (input)="updateRecoveryNewPasswordConfirm($event)">
+                  </label>
+                  <button class="ui-button ui-button--primary form-action" type="submit" [disabled]="recoveryActionDisabled(recoveryState)">
+                    @if (recoveryState.kind === 'loading' && recoveryState.action === 'password') {
+                      {{ 'recovery.completingPassword' | egothorTranslate }}
+                    } @else {
+                      {{ 'recovery.completePassword' | egothorTranslate }}
+                    }
+                  </button>
+                </form>
+              }
+
+              @if (recoveryCompletionStep === 'totp') {
+                <form
+                  class="recovery-totp-form"
+                  [attr.aria-label]="'recovery.totpForm' | egothorTranslate"
+                  (submit)="submitRecoveryTotp(authCapabilitiesState); $event.preventDefault()">
+                  <p>{{ 'recovery.totpText' | egothorTranslate }}</p>
+                  <button class="ui-button ui-button--primary form-action" type="submit" [disabled]="recoveryActionDisabled(recoveryState)">
+                    @if (recoveryState.kind === 'loading' && recoveryState.action === 'totp') {
+                      {{ 'recovery.completingTotp' | egothorTranslate }}
+                    } @else {
+                      {{ 'recovery.completeTotp' | egothorTranslate }}
+                    }
+                  </button>
+                </form>
+              }
+
+              @if (recoveryCompletionStep === 'enrollment' && recoveryState.kind === 'totpEnrollment') {
+                <div class="recovery-totp-material" role="status">
+                  <p>{{ recoveryState.message }}</p>
+                  @if (recoveryState.totpProvisioningSecret) {
+                    <label class="form-field">
+                      <span>{{ 'recovery.provisioningSecret' | egothorTranslate }}</span>
+                      <input
+                        name="recoveryTotpProvisioningSecret"
+                        type="text"
+                        readonly
+                        [value]="recoveryState.totpProvisioningSecret">
+                    </label>
+                  }
+                  @if (recoveryState.totpSecretRef) {
+                    <p class="recovery-reference">{{ 'recovery.reference' | egothorTranslate }}: {{ recoveryState.totpSecretRef }}</p>
+                  }
+                  <button class="ui-button ui-button--primary form-action" type="button" (click)="continueAfterTotpEnrollment()">
+                    {{ 'recovery.continueToSignIn' | egothorTranslate }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (recoveryState.kind === 'success') {
+            <p class="auth-notice" role="status">{{ recoveryState.message }}</p>
+          } @else if (recoveryState.kind === 'validationError') {
+            <p class="auth-notice" role="alert">{{ recoveryState.message }}</p>
+          } @else if (recoveryState.kind === 'failed' || recoveryState.kind === 'unavailable') {
+            <p class="auth-notice" role="alert">{{ recoveryState.message }}</p>
+          }
+        </section>
+      }
+
+      @if (recoveryState.kind === 'complete') {
+        <p class="auth-notice" role="status">{{ recoveryState.message }}</p>
+      }
+
+      @if (authState.kind === 'validationError') {
+        <p class="auth-notice" role="alert">{{ authState.message }}</p>
+      } @else if (authState.kind === 'failed') {
+        <p class="auth-notice" role="alert">{{ authState.message }}</p>
+        @if (authState.error) {
+          <egothor-redacted-error [error]="authState.error"></egothor-redacted-error>
+        }
+      } @else if (authState.kind === 'unavailable') {
+        <egothor-redacted-error [error]="authState.error"></egothor-redacted-error>
+      }
+
+      <form class="search-form" [attr.aria-label]="'search.form' | egothorTranslate" (submit)="runSearch(indexListState); $event.preventDefault()">
+        <label class="form-field query-field">
+          <span>{{ 'search.query' | egothorTranslate }}</span>
+          <input
+            name="query"
+            type="search"
+            autocomplete="off"
+            [value]="query"
+            (input)="updateQuery($event)"
+            aria-describedby="search-contract-note">
+        </label>
+
+        <label class="form-field index-field">
+          <span>{{ 'search.index' | egothorTranslate }}</span>
+          <select
+            name="index"
+            [value]="selectedIndex"
+            (change)="updateSelectedIndex($event)"
+            [disabled]="indexListState.kind !== 'ready' || !hasSearchableIndexes(indexListState)">
+            @if (indexListState.kind === 'loading') {
+              <option value="">{{ 'search.loadingIndexes' | egothorTranslate }}</option>
+            }
+            @if (indexListState.kind === 'unavailable') {
+              <option value="">{{ 'search.indexListUnavailable' | egothorTranslate }}</option>
+            }
+            @if (indexListState.kind === 'ready') {
+              @for (index of indexListState.indexes; track index.id) {
+                <option [value]="index.id" [disabled]="!index.maySearch">
+                  {{ index.label }}
+                  @if (!index.maySearch) {
+                    - {{ index.unavailableText ?? ('search.unavailable' | egothorTranslate) }}
+                  }
+                </option>
+              }
+              @if (indexListState.indexes.length === 0) {
+                <option value="">{{ 'search.noAvailableIndex' | egothorTranslate }}</option>
+              }
+            }
+          </select>
+        </label>
+
+        <button class="ui-button ui-button--primary form-action" type="submit"
+          [disabled]="searchDisabled(indexListState)"
+          [attr.aria-disabled]="searchState.kind === 'loading' ? 'true' : null">
+          @if (searchState.kind === 'loading') {
+            {{ 'search.searching' | egothorTranslate }}
+          } @else {
+            {{ 'search.submit' | egothorTranslate }}
+          }
+        </button>
+      </form>
+
+      <div id="search-announcement" class="visually-hidden" role="status" aria-atomic="true">
+        @if (sessionState.kind === 'authenticated') {
+          @switch (searchState.kind) {
+            @case ('validationError') { {{ searchState.message }} }
+            @case ('loading') { {{ 'results.searchingSelected' | egothorTranslate }} }
+            @case ('empty') { {{ 'results.empty' | egothorTranslate }} }
+            @case ('success') { {{ currentWindowText(searchState, language) }} }
+          }
+        }
+      </div>
+
+      @if (searchState.kind === 'validationError') {
+        <p class="search-notice">{{ searchState.message }}</p>
+      }
+
+      <details class="advanced-panel">
+        <summary>{{ 'search.parameters' | egothorTranslate }} <span>{{ 'search.parametersSummary' | egothorTranslate }}</span></summary>
+        <p>
+          {{ 'search.parametersText' | egothorTranslate }}
+        </p>
+      </details>
+
+      @if (sessionState.kind === 'authenticated' && searchState.kind !== 'idle' && searchState.kind !== 'validationError') {
+        <section class="results-panel" aria-labelledby="results-title"
+          [attr.aria-busy]="searchState.kind === 'loading' ? 'true' : null">
+          <div class="section-heading">
+            <h2 id="results-title" #resultsTitle tabindex="-1">{{ 'results.title' | egothorTranslate }}</h2>
+            @if (searchState.kind === 'loading') {
+              <span>{{ 'results.loading' | egothorTranslate }}</span>
+            } @else if (searchState.kind === 'backendError' || searchState.kind === 'unavailable') {
+              <span>{{ 'results.notAvailable' | egothorTranslate }}</span>
+            } @else if (searchState.kind === 'success' || searchState.kind === 'empty') {
+              <span>
+                {{ currentWindowText(searchState, language) }}
+                @if (searchState.kind === 'success' && searchState.totalCountText) {
+                  - {{ searchState.totalCountText }}
+                }
+              </span>
+            }
+          </div>
+          @if (searchState.kind === 'loading') {
+            <p>{{ 'results.searchingSelected' | egothorTranslate }}</p>
+          } @else if (searchState.kind === 'staleWindow') {
+            <egothor-redacted-error [error]="searchState.error"></egothor-redacted-error>
+            <button class="ui-button ui-button--primary" type="button" (click)="resultsTitle.focus(); restartSearch()">
+              {{ 'results.restartSearch' | egothorTranslate }}
+            </button>
+          } @else if (searchState.kind === 'backendError' || searchState.kind === 'unavailable') {
+            <egothor-redacted-error [error]="searchState.error"></egothor-redacted-error>
+          } @else if (searchState.kind === 'success' || searchState.kind === 'empty') {
+            @if (searchState.kind === 'empty') {
+              <p>{{ 'results.empty' | egothorTranslate }}</p>
+            }
+            @if (searchState.response.paginationMode === 'INDEPENDENT') {
+              <p class="search-notice">{{ 'results.independentPagination' | egothorTranslate }}</p>
+            }
+            @if (searchState.kind === 'success') {
+              <div class="results-list" role="list">
+                @for (result of displayResults(searchState); track result.rank) {
+                  <article class="result-card" role="listitem">
+                    <div class="result-rank" [attr.aria-label]="'results.rank' | egothorTranslate">#{{ result.rank }}</div>
+                    <div class="result-content">
+                      <h3>
+                        @if (result.clickableUrl) {
+                          <a [href]="result.clickableUrl" rel="noreferrer">{{ result.titleText }}</a>
+                        } @else {
+                          <span>{{ result.titleText }}</span>
+                        }
+                      </h3>
+                      @if (result.descriptionText) {
+                        <p>{{ result.descriptionText }}</p>
+                      }
+                      @if (result.metadataNotice) {
+                        <p class="metadata-notice">{{ result.metadataNotice }}</p>
+                      }
+                      @if (result.resultCardNotice) {
+                        <p class="metadata-notice">{{ result.resultCardNotice }}</p>
+                      }
+                      <dl>
+                        @if (result.score !== undefined) {
+                          <div>
+                            <dt>{{ 'results.score' | egothorTranslate }}</dt>
+                            <dd>{{ result.score }}</dd>
+                          </div>
+                        }
+                        @if (result.sourceText) {
+                          <div>
+                            <dt>{{ 'results.source' | egothorTranslate }}</dt>
+                            <dd>{{ result.sourceText }}</dd>
+                          </div>
+                        }
+                        @if (result.modifiedAtText) {
+                          <div>
+                            <dt>{{ 'results.modified' | egothorTranslate }}</dt>
+                            <dd>{{ result.modifiedAtText }}</dd>
+                          </div>
+                        }
+                        @if (result.contentTypeText) {
+                          <div>
+                            <dt>{{ 'results.type' | egothorTranslate }}</dt>
+                            <dd>{{ result.contentTypeText }}</dd>
+                          </div>
+                        }
+                        @if (result.documentKeyMarkerText) {
+                          <div>
+                            <dt>{{ 'results.key' | egothorTranslate }}</dt>
+                            <dd>{{ result.documentKeyMarkerText }}</dd>
+                          </div>
+                        }
+                        @if (result.fallbackUsed) {
+                          <div>
+                            <dt>{{ 'results.display' | egothorTranslate }}</dt>
+                            <dd>{{ 'results.fallback' | egothorTranslate }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+            @if (showPagination(searchState)) {
+              <nav class="pagination-bar" [attr.aria-label]="'results.pages' | egothorTranslate">
+                <button class="ui-button ui-button--text" type="button"
+                  (click)="resultsTitle.focus(); previousPage()" [disabled]="!searchState.canPrevious">
+                  {{ 'results.previous' | egothorTranslate }}
+                </button>
+                <div class="page-number-list">
+                  @for (page of searchResultPages; track page) {
+                    <button class="ui-button ui-button--page" type="button"
+                      (click)="resultsTitle.focus(); runSearchPage(indexListState, searchState, page)"
+                      [disabled]="searchPageDisabled(searchState, page)"
+                      [attr.aria-current]="currentSearchPage(searchState) === page ? 'page' : null">
+                      {{ page }}
+                    </button>
+                  }
+                </div>
+                <button class="ui-button ui-button--text" type="button"
+                  (click)="resultsTitle.focus(); nextPage()"
+                  [disabled]="searchState.kind !== 'success' || !searchState.canNext">
+                  {{ 'results.next' | egothorTranslate }}
+                </button>
+              </nav>
+            }
+          }
+        </section>
+      }
+      }
+      }
+      }
+    }
+
+      @if (!expectedUnauthenticatedIndexListUnavailable(indexListState)) {
+      <details class="index-status-control">
+        <summary>{{ 'search.indexStatuses' | egothorTranslate }}</summary>
+        @if (indexListState.kind === 'loading') {
+          <p>{{ 'search.loadingVisibleIndexes' | egothorTranslate }}</p>
+        } @else if (indexListState.kind === 'unavailable') {
+          <egothor-redacted-error [error]="indexListState.error"></egothor-redacted-error>
+        } @else if (hasVisibleIndexes(indexListState)) {
+          <ul>
+            @for (index of indexListState.indexes; track index.id) {
+              <li [class.unavailable-index]="!index.maySearch">
+                <strong>{{ index.label }}</strong>
+                <span>
+                  {{ 'search.state' | egothorTranslate }}: {{ index.state }}
+                  @if (index.maySearch) {
+                    - {{ 'search.searchable' | egothorTranslate }}
+                  } @else {
+                    - {{ index.unavailableText ?? ('search.notSearchable' | egothorTranslate) }}
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+          @if (!hasSearchableIndexes(indexListState)) {
+            <p>{{ 'search.noVisibleSearchable' | egothorTranslate }}</p>
+          }
+        } @else {
+          <p>{{ 'search.noIndexes' | egothorTranslate }}</p>
+        }
+      </details>
+      }
+  }
+  }
+  }
+
+  <p id="search-contract-note" class="form-note">
+    {{ 'search.contractNote' | egothorTranslate }}
+  </p>
+</section>

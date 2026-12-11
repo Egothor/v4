@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 278" role="img" aria-labelledby="title desc">
+  <title id="title">Binary document extraction path</title>
+  <desc id="desc">Five stages from source bytes to a closed extraction result. Format and safety failures lead to a rejected result with no text value. Indexing is a later application decision.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#53718a"/></marker>
+    <style>
+      .box{fill:#fff;stroke:#80a3b8;stroke-width:1.6}
+      .label{font:600 13px system-ui,sans-serif;fill:#123149;text-anchor:middle}
+      .detail{font:11px system-ui,sans-serif;fill:#506679;text-anchor:middle}
+      .flow{stroke:#53718a;stroke-width:2;fill:none;marker-end:url(#arrow)}
+      .small{font:600 11px system-ui,sans-serif;fill:#536a7d}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="758" height="276" rx="17" fill="#f5f9fb" stroke="#d7e5ec"/>
+  <text x="24" y="31" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5" fill="#0c6d77">EXTRACTION BOUNDARY</text>
+  <rect class="box" x="22" y="65" width="126" height="87" rx="11"/>
+  <text class="label" x="85" y="98">Source bytes</text><text class="detail" x="85" y="119">bounded copy</text>
+  <rect class="box" x="170" y="65" width="126" height="87" rx="11"/>
+  <text class="label" x="233" y="93">Format gate</text><text class="detail" x="233" y="114">detect and compare</text><text class="detail" x="233" y="130">declared / actual</text>
+  <rect class="box" x="318" y="65" width="126" height="87" rx="11"/>
+  <text class="label" x="381" y="93">Safety gate</text><text class="detail" x="381" y="114">active content</text><text class="detail" x="381" y="130">and resource limits</text>
+  <rect class="box" x="466" y="65" width="126" height="87" rx="11"/>
+  <text class="label" x="529" y="93">Text projection</text><text class="detail" x="529" y="114">format parser</text><text class="detail" x="529" y="130">bounded body</text>
+  <rect x="614" y="65" width="124" height="87" rx="11" fill="#e4f5ef" stroke="#3b9a78" stroke-width="1.6"/>
+  <text class="label" x="676" y="93">Closed result</text><text class="detail" x="676" y="114">status, values,</text><text class="detail" x="676" y="130">provenance</text>
+  <path class="flow" d="M148 108H166"/><path class="flow" d="M296 108H314"/><path class="flow" d="M444 108H462"/><path class="flow" d="M592 108H610"/>
+  <path class="flow" d="M233 152V196H416"/><path class="flow" d="M381 152V196H416"/>
+  <text class="small" x="248" y="184">mismatch</text><text class="small" x="391" y="184">hazard / limit</text>
+  <rect x="420" y="176" width="318" height="41" rx="9" fill="#fceee9" stroke="#d98c72" stroke-width="1.4"/>
+  <text class="label" x="579" y="201">Rejected status · no extracted value</text>
+  <text x="22" y="252" font-family="system-ui,sans-serif" font-size="12" fill="#47657b">Analyzer selection and indexing are a separate application step after this boundary.</text>
+</svg>

@@ -1,0 +1,37 @@
+# EGOTHOR backend configuration for the document-server-enabled compose skeleton.
+# This file is separate from packaging/container/server.properties.example so the existing
+# no-document-server deployment remains unchanged. Values are examples only; do not store secrets in
+# this file.
+
+server.runtimeMode=PRODUCTION
+access.mode=REQUIRED
+
+server.root=/var/lib/egothor
+server.bindHost=0.0.0.0
+server.port=8080
+
+trustedProxy.enabled=true
+trustedProxy.trustedSources=loopback,10.89.24.0/24
+trustedProxy.externalProviderId=trusted-proxy-mtls
+
+operationalLogs.enabled=true
+operationalLogs.filePattern=/var/log/egothor/egothor-runtime-%g.log
+operationalLogs.maxFileBytes=16777216
+operationalLogs.rotatedFileCount=8
+operationalLogs.append=true
+
+index.maxAutoStartedIndexes=32
+index.maxOwnedIndexesPerSubject=128
+index.maxAutoStartedOwnedIndexesPerSubject=16
+
+# Public verification-material handoff for the separate document-server process. The backend writes
+# only public verification material to this shared volume path.
+document-server.verification-material.export.path=/var/lib/egothor-document-server-verification/public-verification.json
+
+# Backend-to-document-server endpoint for the separate-process index-from-source boundary.
+document-server.index-from-source.enabled=true
+document-server.index-from-source.baseUri=http://egothor-document-server:8081
+document-server.index-from-source.connectTimeoutMillis=2000
+document-server.index-from-source.requestTimeoutMillis=10000
+document-server.index-from-source.limits.maxRequestBytes=131072
+document-server.index-from-source.limits.maxResponseBytes=1048576

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 530" role="img" aria-labelledby="title description">
+  <title id="title">G5 persistent index file topology</title>
+  <desc id="description">CURRENT points to a manifest. The manifest references an authoritative barrel and live-document state. The barrel uses a positional artifact when needed and may have separate skip, lexicon, and lookup sidecars.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1"><stop stop-color="#f8fbff"/><stop offset="1" stop-color="#edf4ff"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="4" stdDeviation="7" flood-color="#18324d" flood-opacity=".12"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M1 1L9 5 1 9" fill="none" stroke="#477095" stroke-width="1.7"/></marker>
+    <style>
+      .title{font:700 26px system-ui,sans-serif;fill:#123454}.subtitle{font:15px system-ui,sans-serif;fill:#45617b}
+      .label{font:700 17px system-ui,sans-serif;fill:#123454}.detail{font:14px system-ui,sans-serif;fill:#3e5b72}
+      .tag{font:700 13px system-ui,sans-serif;letter-spacing:.07em}.line{fill:none;stroke:#477095;stroke-width:2.4;marker-end:url(#arrow)}
+      .aux{fill:none;stroke:#7392a8;stroke-width:2;stroke-dasharray:6 5;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1038" height="528" rx="22" fill="url(#background)" stroke="#d7e5f1"/>
+  <text x="34" y="48" class="title">From publication pointer to posting evidence</text>
+  <text x="34" y="75" class="subtitle">Solid arrows are required generation references · dashed arrows are conditional or optional evidence paths</text>
+
+  <rect x="36" y="135" width="170" height="108" rx="15" fill="#ffffff" stroke="#9bb9d2" filter="url(#shadow)"/>
+  <text x="54" y="165" class="tag" fill="#5276a4">PUBLICATION</text><text x="54" y="192" class="label">CURRENT</text>
+  <text x="54" y="217" class="detail">manifest generation</text>
+  <path d="M206 189H252" class="line"/>
+
+  <rect x="255" y="120" width="216" height="140" rx="15" fill="#e7f0ff" stroke="#6590c4" filter="url(#shadow)"/>
+  <text x="274" y="151" class="tag" fill="#37649b">SNAPSHOT ROOT</text>
+  <text x="274" y="180" class="label">manifest-N.gdbm</text>
+  <text x="274" y="207" class="detail">active barrel references</text>
+  <text x="274" y="230" class="detail">reader pins this generation</text>
+
+  <path d="M471 170H530" class="line"/>
+  <path d="M363 260V333H534" class="line"/>
+  <rect x="534" y="115" width="246" height="145" rx="15" fill="#def5ea" stroke="#63a587" filter="url(#shadow)"/>
+  <text x="553" y="145" class="tag" fill="#277050">AUTHORITATIVE BARREL</text>
+  <text x="553" y="174" class="label">barrel-ID-GEN.gdbb</text>
+  <text x="553" y="200" class="detail">term and page directories</text>
+  <text x="553" y="223" class="detail">postings · identity · metadata</text>
+  <rect x="534" y="299" width="246" height="84" rx="15" fill="#def5ea" stroke="#63a587" filter="url(#shadow)"/>
+  <text x="553" y="330" class="tag" fill="#277050">VISIBLE DOCUMENTS</text>
+  <text x="553" y="359" class="label">live-…​.gdbld</text>
+
+  <path d="M780 164H820V116H850" class="aux"/>
+  <path d="M780 188H850" class="aux"/>
+  <path d="M780 211H820V282H850" class="aux"/>
+  <path d="M780 234H810V383H850" class="aux"/>
+  <rect x="850" y="92" width="156" height="75" rx="12" fill="#fff5e3" stroke="#c99d57"/>
+  <text x="865" y="120" class="tag" fill="#906526">IF POSITIONAL</text><text x="865" y="147" class="label">.gdbpos</text>
+  <rect x="850" y="176" width="156" height="75" rx="12" fill="#f3edff" stroke="#a48acb"/>
+  <text x="865" y="204" class="tag" fill="#77579f">SKIP LEVELS</text><text x="865" y="231" class="label">skip-…-N.gdbskN</text>
+  <rect x="850" y="260" width="156" height="75" rx="12" fill="#f3edff" stroke="#a48acb"/>
+  <text x="865" y="288" class="tag" fill="#77579f">ENUMERATION</text><text x="865" y="315" class="label">.gdblx</text>
+  <rect x="850" y="344" width="156" height="75" rx="12" fill="#f3edff" stroke="#a48acb"/>
+  <text x="865" y="372" class="tag" fill="#77579f">LOOKUP AID</text><text x="865" y="399" class="label">.gdbftk</text>
+
+  <rect x="35" y="444" width="970" height="54" rx="11" fill="#123454"/>
+  <text x="56" y="477" font-family="system-ui,sans-serif" font-size="16" fill="#ffffff">Logical commit = publish manifest pointer · old readers retain their generation · file cleanup occurs later</text>
+</svg>

@@ -1,0 +1,276 @@
+name: egothor-v4
+
+services:
+  egothor-backend:
+    profiles:
+      - frontend-backend
+      - consolidated
+      - oidc
+      - saml
+      - oidc-saml
+      - split-proxy
+    build:
+      context: ../..
+      dockerfile: packaging/container/Containerfile
+    image: egothor-v4-backend:dev
+    user: "10001:10001"
+    read_only: true
+    environment:
+      EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX: ${EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX:-}
+      EGOTHOR_ZEROECHO_KEYRING_PASSWORD: ${EGOTHOR_ZEROECHO_KEYRING_PASSWORD:-}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    expose:
+      - "8080"
+    volumes:
+      - ${PWD}/packaging/container/server.properties.example:/etc/egothor/server.properties:ro,Z
+      - egothor-state:/var/lib/egothor
+      - egothor-logs:/var/log/egothor
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        : "$${EGOTHOR_ZEROECHO_KEYRING_PASSWORD:?Set EGOTHOR_ZEROECHO_KEYRING_PASSWORD for the encrypted keyring.}";
+        if [ ! -f /var/lib/egothor/security/identity.json ]; then
+          : "$${EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX:?Set EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX for first local bootstrap.}";
+          printf '%s\n' "$$EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX" |
+            /opt/egothor/bin/egothor-server --config /etc/egothor/server.properties --init --bootstrap-token-stdin;
+        fi;
+        exec /opt/egothor/bin/egothor-server --config /etc/egothor/server.properties --daemon
+    networks:
+      - egothor-internal
+
+  egothor-frontend:
+    profiles:
+      - split-proxy
+    build:
+      context: ../..
+      dockerfile: packaging/frontend/Containerfile
+    image: egothor-v4-frontend:dev
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    expose:
+      - "8080"
+    volumes:
+      - ${PWD}/packaging/deployments/runtime-config.example.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+    networks:
+      - egothor-internal
+
+  egothor-gateway:
+    profiles:
+      - frontend-backend
+      - consolidated
+    build:
+      context: ../..
+      dockerfile: packaging/proxy/Containerfile
+    image: egothor-v4:dev
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_PUBLIC_HTTPS_PORT:-8443}:8080"
+    volumes:
+      - ${PWD}/packaging/deployments/runtime-config.example.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+    depends_on:
+      - egothor-backend
+    networks:
+      - egothor-internal
+
+  egothor-gateway-oidc:
+    profiles:
+      - oidc
+    build:
+      context: ../..
+      dockerfile: packaging/proxy/Containerfile
+    image: egothor-v4:dev
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_PUBLIC_HTTPS_PORT:-8443}:8080"
+    volumes:
+      - ${PWD}/packaging/deployments/runtime-config.example.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+      - ${PWD}/packaging/proxy/auth-upstreams.oidc.conf:/etc/nginx/conf.d/egothor-auth-upstreams.conf:ro,z
+      - ${PWD}/packaging/proxy/auth-routes.oidc.conf:/etc/nginx/conf.d/egothor-auth-routes.conf:ro,z
+    depends_on:
+      - egothor-backend
+      - oauth2-proxy-entra
+      - oauth2-proxy-google
+      - oauth2-proxy-generic
+    networks:
+      - egothor-internal
+
+  egothor-gateway-saml:
+    profiles:
+      - saml
+    build:
+      context: ../..
+      dockerfile: packaging/proxy/Containerfile
+    image: egothor-v4:dev
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_PUBLIC_HTTPS_PORT:-8443}:8080"
+    volumes:
+      - ${PWD}/packaging/deployments/runtime-config.example.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+      - ${PWD}/packaging/proxy/auth-upstreams.saml.conf:/etc/nginx/conf.d/egothor-auth-upstreams.conf:ro,z
+      - ${PWD}/packaging/proxy/auth-routes.saml.conf:/etc/nginx/conf.d/egothor-auth-routes.conf:ro,z
+    depends_on:
+      - egothor-backend
+      - saml-sidecar
+    networks:
+      - egothor-internal
+
+  egothor-gateway-oidc-saml:
+    profiles:
+      - oidc-saml
+    build:
+      context: ../..
+      dockerfile: packaging/proxy/Containerfile
+    image: egothor-v4:dev
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_PUBLIC_HTTPS_PORT:-8443}:8080"
+    volumes:
+      - ${PWD}/packaging/deployments/runtime-config.example.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+      - ${PWD}/packaging/proxy/auth-upstreams.oidc-saml.conf:/etc/nginx/conf.d/egothor-auth-upstreams.conf:ro,z
+      - ${PWD}/packaging/proxy/auth-routes.oidc-saml.conf:/etc/nginx/conf.d/egothor-auth-routes.conf:ro,z
+      - ${PWD}/packaging/proxy/auth-routes.oidc.conf:/etc/nginx/conf.d/egothor-auth-routes.oidc.part:ro,z
+      - ${PWD}/packaging/proxy/auth-routes.saml.conf:/etc/nginx/conf.d/egothor-auth-routes.saml.part:ro,z
+    depends_on:
+      - egothor-backend
+      - oauth2-proxy-entra
+      - oauth2-proxy-google
+      - oauth2-proxy-generic
+      - saml-sidecar
+    networks:
+      - egothor-internal
+
+  egothor-split-frontend-proxy:
+    profiles:
+      - split-proxy
+    image: nginx:1.27-alpine
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_FRONTEND_PORT:-8080}:8080"
+    volumes:
+      - ${PWD}/packaging/reverse-proxy/nginx/split/frontend-nginx.conf:/etc/nginx/conf.d/default.conf:ro,Z
+      - ${PWD}/packaging/reverse-proxy/nginx/includes/egothor-security-headers.conf:/etc/nginx/conf.d/egothor-security-headers.conf:ro,z
+    depends_on:
+      - egothor-frontend
+    networks:
+      - egothor-internal
+
+  egothor-split-backend-proxy:
+    profiles:
+      - split-proxy
+    image: nginx:1.27-alpine
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_BACKEND_HTTPS_PORT:-8444}:8443"
+    volumes:
+      - ${PWD}/packaging/reverse-proxy/nginx/split/backend-nginx.conf:/etc/nginx/conf.d/default.conf:ro,Z
+      - ${PWD}/packaging/reverse-proxy/nginx/includes/egothor-security-headers.conf:/etc/nginx/conf.d/egothor-security-headers.conf:ro,z
+      - ${PWD}/packaging/deployments/tls-example:/etc/nginx/tls:ro,Z
+    depends_on:
+      - egothor-backend
+    networks:
+      - egothor-internal
+
+  oauth2-proxy-entra:
+    profiles:
+      - oidc
+      - oidc-saml
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.13.0
+    expose:
+      - "4180"
+    volumes:
+      - ${PWD}/packaging/reverse-proxy/nginx/oauth2-proxy/oauth2-proxy-entra.example.cfg:/etc/oauth2-proxy/oauth2-proxy.cfg:ro,Z
+      - ${PWD}/packaging/deployments/secrets:/run/secrets:ro,z
+    command: ["--config", "/etc/oauth2-proxy/oauth2-proxy.cfg"]
+    networks:
+      - egothor-internal
+
+  oauth2-proxy-google:
+    profiles:
+      - oidc
+      - oidc-saml
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.13.0
+    expose:
+      - "4180"
+    volumes:
+      - ${PWD}/packaging/reverse-proxy/nginx/oauth2-proxy/oauth2-proxy-google.example.cfg:/etc/oauth2-proxy/oauth2-proxy.cfg:ro,Z
+      - ${PWD}/packaging/deployments/secrets:/run/secrets:ro,z
+    command: ["--config", "/etc/oauth2-proxy/oauth2-proxy.cfg"]
+    networks:
+      - egothor-internal
+
+  oauth2-proxy-generic:
+    profiles:
+      - oidc
+      - oidc-saml
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.13.0
+    expose:
+      - "4180"
+    volumes:
+      - ${PWD}/packaging/reverse-proxy/nginx/oauth2-proxy/oauth2-proxy-generic-oidc.example.cfg:/etc/oauth2-proxy/oauth2-proxy.cfg:ro,Z
+      - ${PWD}/packaging/deployments/secrets:/run/secrets:ro,z
+    command: ["--config", "/etc/oauth2-proxy/oauth2-proxy.cfg"]
+    networks:
+      - egothor-internal
+
+  saml-sidecar:
+    profiles:
+      - saml
+      - oidc-saml
+    image: egothor-v4-saml-sidecar:dev
+    environment:
+      EGOTHOR_SAML_SIDECAR_CONFIG: /etc/egothor/saml-sidecar.json
+    expose:
+      - "8081"
+    volumes:
+      - ${PWD}/packaging/reverse-proxy/nginx/saml/saml-sidecar.example.json:/etc/egothor/saml-sidecar.json:ro,Z
+      - ${PWD}/packaging/deployments/secrets:/run/secrets:ro,z
+    networks:
+      - egothor-internal
+
+  nginx-proxy-manager:
+    profiles:
+      - npm-managed-experimental
+    image: jc21/nginx-proxy-manager:2.12.2
+    ports:
+      - "${EGOTHOR_NPM_HTTP_PORT:-8088}:80"
+      - "${EGOTHOR_NPM_HTTPS_PORT:-8448}:443"
+      - "${EGOTHOR_NPM_ADMIN_PORT:-8181}:81"
+    volumes:
+      - npm-data:/data
+      - npm-letsencrypt:/etc/letsencrypt
+    networks:
+      - egothor-internal
+
+networks:
+  egothor-internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.24.0/24
+
+volumes:
+  egothor-state:
+  egothor-logs:
+  npm-data:
+  npm-letsencrypt:

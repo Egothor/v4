@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Egothor Kernel API PMD Rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.github.io/schema/ruleset_2_0_0.xsd">
+    <description>
+        PMD rules for the Egothor kernel API and SPI modules. This profile deliberately treats PMD
+        as a defect and robustness analyzer, not as a naming-style or formatting gate. Public kernel
+        contracts use explicit names for architectural clarity, and several hot-path APIs use arrays
+        intentionally to avoid allocation and varargs copying.
+    </description>
+
+    <rule ref="category/java/errorprone.xml">
+        <exclude name="AvoidDuplicateLiterals"/>
+        <exclude name="AvoidFieldNameMatchingMethodName"/>
+        <exclude name="AvoidLiteralsInIfCondition"/>
+        <exclude name="CloseResource"/>
+        <exclude name="TestClassWithoutTestCases"/>
+    </rule>
+
+    <rule ref="category/java/bestpractices.xml">
+        <exclude name="ImplicitFunctionalInterface"/>
+        <exclude name="LooseCoupling"/>
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <exclude name="UseVarargs"/>
+    </rule>
+
+    <rule ref="category/java/performance.xml"/>
+    <rule ref="category/java/multithreading.xml"/>
+</ruleset>

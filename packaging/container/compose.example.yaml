@@ -1,0 +1,36 @@
+# Example only. It demonstrates the Appendix A same-network-namespace proxy pattern for local
+# operator testing. It is not a production orchestration, certificate lifecycle, revocation,
+# backup, disaster-recovery, cluster, or high-availability manifest.
+
+services:
+  egothor:
+    build:
+      context: ../..
+      dockerfile: packaging/container/Containerfile
+    image: egothor-server:theta-appendix-a
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    # The reverse-proxy service joins this service's network namespace, so the namespace owner
+    # publishes the HTTPS port.
+    ports:
+      - "443:443"
+    volumes:
+      - ./server.properties.example:/etc/egothor/server.properties:ro,Z
+      - egothor-state:/var/lib/egothor
+      - egothor-logs:/var/log/egothor
+    command: ["--config", "/etc/egothor/server.properties", "--daemon"]
+
+  reverse-proxy:
+    image: nginx:1.27-alpine
+    depends_on:
+      - egothor
+    network_mode: "service:egothor"
+    volumes:
+      - ./reverse-proxy-nginx.example.conf:/etc/nginx/conf.d/default.conf:ro,Z
+      - ./example-certs:/etc/egothor-proxy:ro,Z
+
+volumes:
+  egothor-state:
+  egothor-logs:

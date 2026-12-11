@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="641" viewBox="0 0 380 530" role="img" aria-labelledby="title description">
+  <title id="title">Published resident-kernel generations and pinned snapshot</title>
+  <desc id="description">An empty root is generation zero. Adding two documents publishes generation one. Replacing cedar with maple publishes generation two while a reader still pins generation one. That reader closes before deleting maple publishes generation three. Repeating the delete publishes nothing, and reopen selects generation three.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8Z" fill="#534989"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="378" height="528" rx="8" fill="#fbfaff" stroke="#e6e1f4"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="20" y="16" font-size="11" font-weight="700" fill="#65558b" letter-spacing="1.2">PUBLISHED MANIFEST STATE</text>
+    <g fill="#f3effc" stroke="#a99ad2" stroke-width="1.3">
+      <rect x="18" y="24" width="246" height="61" rx="6"/>
+      <rect x="18" y="117" width="246" height="61" rx="6"/>
+      <rect x="18" y="210" width="246" height="61" rx="6"/>
+      <rect x="18" y="325" width="246" height="69" rx="6"/>
+    </g>
+    <rect x="18" y="439" width="246" height="66" rx="6" fill="#e9f5ee" stroke="#4a9a69" stroke-width="1.5"/>
+    <g fill="none" stroke="#534989" stroke-width="1.6" marker-end="url(#arrow)">
+      <path d="M141 86V110"/>
+      <path d="M141 179V203"/>
+      <path d="M141 272V318"/>
+      <path d="M141 395V432"/>
+    </g>
+    <g fill="#26223a">
+      <text x="32" y="48" font-size="17" font-weight="700">Generation 0</text>
+      <text x="32" y="70" font-size="13">Open an empty root</text>
+      <text x="32" y="141" font-size="17" font-weight="700">Generation 1</text>
+      <text x="32" y="163" font-size="13">Add cedar and oak</text>
+      <text x="32" y="234" font-size="17" font-weight="700">Generation 2</text>
+      <text x="32" y="256" font-size="13">Replace cedar with maple</text>
+      <text x="32" y="350" font-size="17" font-weight="700">Generation 3</text>
+      <text x="32" y="371" font-size="13">Delete maple; repeat is a no-op</text>
+      <text x="32" y="465" font-size="17" font-weight="700" fill="#205338">Reopen</text>
+      <text x="32" y="488" font-size="13" fill="#205338">Select generation 3; oak survives</text>
+    </g>
+    <path d="M268 146H284V241" fill="none" stroke="#3d7caa" stroke-width="2"/>
+    <circle cx="284" cy="146" r="3" fill="#3d7caa"/>
+    <circle cx="284" cy="241" r="3" fill="#3d7caa"/>
+    <rect x="291" y="166" width="78" height="62" rx="6" fill="#eaf4fb" stroke="#7ca9c8"/>
+    <g fill="#244d6a" text-anchor="middle" font-size="12">
+      <text x="330" y="185" font-weight="700">Reader pin</text>
+      <text x="330" y="203">holds gen. 1</text>
+      <text x="330" y="219" font-size="10">through gen. 2</text>
+    </g>
+    <path d="M284 241V291H298" fill="none" stroke="#3d7caa" stroke-width="1.6"/>
+    <circle cx="303" cy="291" r="5" fill="#3d7caa"/>
+    <text x="323" y="286" font-size="12" fill="#244d6a">Close</text>
+    <text x="323" y="301" font-size="12" fill="#244d6a">before gen. 3</text>
+  </g>
+</svg>

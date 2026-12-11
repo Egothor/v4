@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-labelledby="title desc">
+  <title id="title">Backend authority and source-to-index handoff</title>
+  <desc id="desc">The client obtains a source token. The backend checks target admission before the document server authorizes and audits source disclosure. The backend validates prepared input and returns bounded per-source results without raw bytes.</desc>
+  <defs>
+    <linearGradient id="ground" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f7fc"/><stop offset="1" stop-color="#e8f1fa"/></linearGradient>
+    <filter id="lift" x="-10%" y="-30%" width="120%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1c406b" flood-opacity=".12"/></filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#527ba7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <style>
+      .eyebrow{font:700 12px system-ui,sans-serif;letter-spacing:1.6px;fill:#396d9e}
+      .title{font:700 23px system-ui,sans-serif;fill:#143557}
+      .stage{font:700 15px system-ui,sans-serif;fill:#153651}
+      .body{font:14px system-ui,sans-serif;fill:#334d67}
+      .outcome{font:700 14px system-ui,sans-serif;fill:#214a72}
+      .note{font:13px system-ui,sans-serif;fill:#31526d}
+      .step{font:700 17px system-ui,sans-serif;fill:white;text-anchor:middle;dominant-baseline:middle}
+      .label{font:700 11px system-ui,sans-serif;letter-spacing:1px;fill:#52718d}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="898" height="598" rx="17" fill="url(#ground)" stroke="#b6cce1"/>
+  <text x="33" y="36" class="eyebrow">DOCUMENT STORE · TRUST AND PUBLICATION BOUNDARIES</text>
+  <text x="33" y="67" class="title">Target admission, source disclosure, and index publication</text>
+  <text x="67" y="104" class="label">STAGE</text><text x="241" y="104" class="label">DECISION OR TRANSFER</text><text x="663" y="104" class="label">VISIBLE RESULT</text>
+
+  <rect x="31" y="119" width="838" height="93" rx="11" fill="white" stroke="#b6d2e8" filter="url(#lift)"/>
+  <rect x="31" y="119" width="8" height="93" rx="4" fill="#3279b6"/>
+  <circle cx="68" cy="164" r="19" fill="#3279b6"/><text x="68" y="164" class="step">1</text>
+  <text x="101" y="153" class="stage">Issue source token</text>
+  <text x="101" y="176" class="body">Backend credential</text>
+  <path d="M231 165h24" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="267" y="151" class="body">Backend checks token-issue permission,</text>
+  <text x="267" y="173" class="body">requested scope, and domain grants.</text>
+  <path d="M624 165h24" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="664" y="153" class="outcome">Short-lived token</text>
+  <text x="664" y="176" class="body">Scoped to source operations</text>
+
+  <path d="M450 215v20" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="31" y="237" width="838" height="104" rx="11" fill="white" stroke="#abd8d4" filter="url(#lift)"/>
+  <rect x="31" y="237" width="8" height="104" rx="4" fill="#168982"/>
+  <circle cx="68" cy="289" r="19" fill="#168982"/><text x="68" y="289" class="step">2</text>
+  <text x="101" y="277" class="stage">Disclose source</text>
+  <text x="101" y="300" class="body">Document server</text>
+  <path d="M231 289h24" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="267" y="261" class="body">Backend checks target admission first.</text>
+  <text x="267" y="283" class="body">For admitted requests, Document Server checks</text>
+  <text x="267" y="305" class="body">token scope, stored labels, and required audit.</text>
+  <path d="M624 289h24" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="664" y="277" class="outcome">Current source input</text>
+  <text x="664" y="300" class="body">To trusted backend only</text>
+
+  <path d="M450 344v20" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="31" y="366" width="838" height="93" rx="11" fill="white" stroke="#cabfe9" filter="url(#lift)"/>
+  <rect x="31" y="366" width="8" height="93" rx="4" fill="#765bc2"/>
+  <circle cx="68" cy="411" r="19" fill="#765bc2"/><text x="68" y="411" class="step">3</text>
+  <text x="101" y="400" class="stage">Index write</text>
+  <text x="101" y="423" class="body">Search backend</text>
+  <path d="M231 411h24" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="267" y="397" class="body">Trusted ds: input; target authorization,</text>
+  <text x="267" y="419" class="body">schema, lifecycle, and audit checks.</text>
+  <path d="M624 411h24" stroke="#527ba7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="664" y="400" class="outcome">Index publication</text>
+  <text x="664" y="423" class="body">Or closed target failure</text>
+
+  <rect x="31" y="483" width="838" height="82" rx="11" fill="#183e63"/>
+  <circle cx="68" cy="523" r="19" fill="#80add8"/><text x="68" y="523" class="step">4</text>
+  <text x="101" y="514" style="font:700 15px system-ui,sans-serif;fill:white">Return bounded result</text>
+  <text x="101" y="539" style="font:14px system-ui,sans-serif;fill:#d9e8f8">Admitted batch: HTTP 207 with per-source results</text>
+  <text x="560" y="514" style="font:700 14px system-ui,sans-serif;fill:white">No raw source payload</text>
+  <text x="560" y="539" style="font:14px system-ui,sans-serif;fill:#d9e8f8">No cross-service atomic commit</text>
+  <text x="33" y="587" class="note">Target admission denial stops before disclosure. Target input validation can still fail after disclosure.</text>
+</svg>

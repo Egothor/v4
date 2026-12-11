@@ -1,0 +1,190 @@
+<!--
+  BSD 4-Clause License
+
+  Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+  LinkedIn: https://www.linkedin.com/in/leo-galambos/
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+
+  3. All advertising materials mentioning features or use of this software must
+     display the following acknowledgement:
+     This product includes software developed by Leo Galambos.
+
+  4. Neither the name of the copyright holder nor the names of contributors may
+     be used to endorse or promote products derived from this software without
+     specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+
+<a class="skip-link" href="#main-content">{{ 'app.skipToContent' | egothorTranslate }}</a>
+
+<header class="app-toolbar" [class.app-toolbar--admin]="adminShellActive" role="banner">
+  <a class="brand" routerLink="/" [attr.aria-label]="'app.brandHome' | egothorTranslate">
+    <img src="/assets/brand/ev4-logo.png" alt="" class="brand-mark">
+    <span class="brand-text">{{ applicationTitle }}</span>
+  </a>
+
+  @if (sessionState$ | async; as sessionState) {
+    @if (adminConsoleEntryAvailable(sessionState)) {
+      <nav class="primary-nav" [attr.aria-label]="'app.primaryNavigation' | egothorTranslate">
+        <a class="shell-button" routerLink="/console" routerLinkActive="active-link">
+          {{ 'app.console' | egothorTranslate }}
+        </a>
+      </nav>
+    }
+
+    <egothor-language-selector></egothor-language-selector>
+
+    @if (language$ | async; as language) {
+      @let sessionDisplay = safeSessionDisplay(sessionState, displayPolicy, language);
+      <div class="account-menu">
+        <button
+          class="account-button"
+          type="button"
+          [attr.aria-expanded]="accountMenuOpen"
+          aria-controls="account-menu-panel"
+          (click)="toggleAccountMenu()">
+          <span class="account-button__primary">{{ sessionDisplay.primaryText }}</span>
+          @if (sessionDisplay.secondaryText) {
+            <span class="account-button__secondary">{{ sessionDisplay.secondaryText }}</span>
+          }
+        </button>
+
+        @if (accountMenuOpen) {
+          <section id="account-menu-panel" class="account-panel" [attr.aria-label]="'account.menuLabel' | egothorTranslate">
+            <div>
+              <p class="account-panel__label">{{ 'account.currentSession' | egothorTranslate }}</p>
+              <p class="account-panel__primary">{{ sessionDisplay.primaryText }}</p>
+              @if (sessionDisplay.secondaryText) {
+                <p>{{ sessionDisplay.secondaryText }}</p>
+              }
+              @if (sessionDisplay.detailText) {
+                <p>{{ sessionDisplay.detailText }}</p>
+              }
+            </div>
+            <div>
+              <p class="account-panel__label">{{ 'account.authentication' | egothorTranslate }}</p>
+              <p>{{ sessionDisplay.secondaryText || sessionDisplay.primaryText }}</p>
+            </div>
+            @if (sessionState.kind === 'authenticated') {
+              @if (localPasswordSession(sessionState) && adminConsoleEntryAvailable(sessionState)) {
+                <a
+                  class="account-panel__action"
+                  routerLink="/console"
+                  [queryParams]="{ section: 'account-security' }"
+                  (click)="closeAccountMenu()">
+                  {{ 'account.security' | egothorTranslate }}
+                </a>
+              } @else if (localPasswordSession(sessionState)) {
+                <p class="account-panel__hint">{{ 'account.securityUnavailable' | egothorTranslate }}</p>
+              }
+              @if (authState$ | async; as authState) {
+                <button
+                  class="account-panel__action"
+                  type="button"
+                  (click)="logout()"
+                  [disabled]="logoutDisabled(authState)">
+                  @if (logoutDisabled(authState)) {
+                    {{ 'session.signingOut' | egothorTranslate }}
+                  } @else {
+                    {{ 'session.signOut' | egothorTranslate }}
+                  }
+                </button>
+              }
+            } @else {
+              @if (authCapabilitiesState$ | async; as authCapabilitiesState) {
+                @if (publicSignInAvailable(authCapabilitiesState)) {
+                  <a
+                    class="account-panel__action"
+                    routerLink="/"
+                    [queryParams]="{ auth: 'sign-in' }"
+                    (click)="closeAccountMenu()">
+                    {{ 'session.signIn' | egothorTranslate }}
+                  </a>
+                }
+                @if (publicRecoveryAvailable(authCapabilitiesState)) {
+                  <a
+                    class="account-panel__action"
+                    routerLink="/"
+                    [queryParams]="{ auth: 'recovery' }"
+                    (click)="closeAccountMenu()">
+                    {{ 'session.recoverAccess' | egothorTranslate }}
+                  </a>
+                }
+                @if (!publicSignInAvailable(authCapabilitiesState) && !publicRecoveryAvailable(authCapabilitiesState)) {
+                  <p class="account-panel__hint">{{ 'session.authUnavailable' | egothorTranslate }}</p>
+                }
+              }
+            }
+          </section>
+        }
+      </div>
+    }
+  }
+</header>
+
+<div class="app-divider" role="presentation"></div>
+
+@if (adminRouteLoadState$ | async; as adminRouteLoadState) {
+  @if (adminRouteLoadState.loading) {
+    <section class="admin-route-loading" role="status" aria-live="polite">
+      <div class="admin-route-loading__bar" role="progressbar" [attr.aria-label]="'app.loadingAdminProgress' | egothorTranslate"></div>
+      <span>{{ 'app.loadingAdmin' | egothorTranslate }}</span>
+    </section>
+  }
+  @if (adminRouteLoadState.failed) {
+    <section class="admin-route-error" role="alert" aria-live="assertive">
+      <span>{{ 'app.adminLoadFailed' | egothorTranslate }}</span>
+      <button class="shell-button shell-button--secondary" type="button" (click)="reloadApplication()">
+        {{ 'app.reload' | egothorTranslate }}
+      </button>
+    </section>
+  }
+}
+
+@if (searchState$ | async; as searchState) {
+<main
+  id="main-content"
+  class="app-main"
+  [class.app-main--admin]="adminShellActive"
+  [class.app-main--results]="searchResultsActive(searchState)"
+  role="main"
+  tabindex="-1">
+  <router-outlet></router-outlet>
+</main>
+
+<footer
+  class="privacy-notice"
+  [class.privacy-notice--admin]="adminShellActive"
+  [class.privacy-notice--results]="searchResultsActive(searchState)"
+  aria-labelledby="privacy-notice-title">
+  <h2 id="privacy-notice-title">{{ 'privacy.noticeTitle' | egothorTranslate }}</h2>
+  @if (runtimeConfig$ | async; as runtimeConfig) {
+    <p class="privacy-notice__deployment">
+      <span>{{ 'deployment.current' | egothorTranslate }}</span>
+      <strong>{{ runtimeConfig.deploymentName }}</strong>
+    </p>
+  }
+  <p>{{ 'privacy.noticeText' | egothorTranslate }}</p>
+  <p>{{ 'privacy.noticeStorage' | egothorTranslate }}</p>
+</footer>
+}

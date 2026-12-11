@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="617" viewBox="0 0 380 510" role="img" aria-labelledby="title description">
+  <title id="title">Resident lifecycle configuration</title>
+  <desc id="description">Five independently supplied inputs, analyzer, projection, schema, term hash, and ingest capacity, converge in persistent open options. Those options open a new persistent root.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8Z" fill="#534989"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="378" height="508" rx="8" fill="#fbfaff" stroke="#e6e1f4"/>
+  <g fill="none" stroke="#9488b7" stroke-width="1.5">
+    <path d="M309 42H344M309 104H344M309 166H344M309 228H344M309 290H344"/>
+    <path d="M344 42V333H190V344" marker-end="url(#arrow)"/>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="20" y="15" font-size="11" font-weight="700" fill="#65558b" letter-spacing="1.2">INDEPENDENT APPLICATION INPUTS</text>
+    <g fill="#f3effc" stroke="#a99ad2">
+      <rect x="18" y="22" width="291" height="42" rx="6"/>
+      <rect x="18" y="84" width="291" height="42" rx="6"/>
+      <rect x="18" y="146" width="291" height="42" rx="6"/>
+      <rect x="18" y="208" width="291" height="42" rx="6"/>
+      <rect x="18" y="270" width="291" height="42" rx="6"/>
+    </g>
+    <g font-size="15" fill="#26223a">
+      <text x="31" y="49">Analyzer descriptor and stable ID</text>
+      <text x="31" y="111">Projection: body → field ID 2</text>
+      <text x="31" y="173">Schema field and capabilities</text>
+      <text x="31" y="235">Term hash and compatibility tokens</text>
+      <text x="31" y="297">Ingest profile and barrel capacity</text>
+    </g>
+    <rect x="18" y="350" width="344" height="58" rx="7" fill="#e7e0fa" stroke="#7256bd" stroke-width="1.6"/>
+    <text x="190" y="378" text-anchor="middle" font-size="16" font-weight="700" fill="#2c205a">Persistent open options</text>
+    <text x="190" y="397" text-anchor="middle" font-size="13" fill="#51456e">derivedDefaults(...)</text>
+    <path d="M190 409V433" fill="none" stroke="#534989" stroke-width="1.7" marker-end="url(#arrow)"/>
+    <rect x="18" y="440" width="344" height="50" rx="7" fill="#e9f5ee" stroke="#4a9a69" stroke-width="1.6"/>
+    <text x="190" y="471" text-anchor="middle" font-size="16" font-weight="700" fill="#205338">Open a new persistent root</text>
+  </g>
+</svg>

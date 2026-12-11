@@ -1,0 +1,26 @@
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro,Z
+      - ./tls:/etc/nginx/tls:ro,Z
+    depends_on:
+      - saml-sidecar
+      - egothor-backend
+      - egothor-frontend
+
+  saml-sidecar:
+    image: egothor-saml-sidecar:0.1.0
+    environment:
+      EGOTHOR_SAML_SIDECAR_CONFIG: /etc/egothor/saml-sidecar.json
+    volumes:
+      - ./saml-sidecar.example.json:/etc/egothor/saml-sidecar.json:ro,Z
+      - ./secrets:/run/secrets:ro,Z
+
+  egothor-backend:
+    image: egothor-backend:CHANGE_ME
+
+  egothor-frontend:
+    image: egothor-frontend:CHANGE_ME

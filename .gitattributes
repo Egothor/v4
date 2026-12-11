@@ -1,0 +1,4 @@
+# Preserve CRLF in the Git index for Windows scripts.
+*.[bB][aA][tT] -text whitespace=cr-at-eol
+*.[cC][mM][dD] -text whitespace=cr-at-eol
+*.[pP][sS]1 -text whitespace=cr-at-eol

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" role="img" aria-labelledby="title description">
+  <title id="title">From analyzer and canonical bytes to a barrel-local posting page</title>
+  <desc id="description">A canonical analyzer descriptor produces a 32-byte AnalyzerId. Query text is normalized to bytes. Both feed a deterministic 128-bit term hash, which joins the numeric field ID to form FieldTermKey. The key probes a per-barrel numeric term table and reaches term-owned posting pages. A separate optional local lexicon supports prefix enumeration.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; fill: #17314c; }
+      .head { font-size: 23px; font-weight: 750; }
+      .sub { font-size: 14px; fill: #536a81; }
+      .node { font-size: 18px; font-weight: 700; text-anchor: middle; }
+      .detail { font-size: 14px; fill: #3a526a; text-anchor: middle; }
+      .edge { stroke: #718ba6; stroke-width: 2.4; fill: none; marker-end: url(#arrow); }
+      .minor { stroke: #94a8bc; stroke-width: 2; stroke-dasharray: 6 5; fill: none; marker-end: url(#arrow); }
+    </style>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#718ba6"/>
+    </marker>
+  </defs>
+  <rect width="920" height="560" rx="20" fill="#f3f7fb"/>
+  <text x="34" y="43" class="head">Exact term lookup</text>
+  <text x="34" y="66" class="sub">Compute identity once, then navigate fixed-width metadata in every active barrel</text>
+  <rect x="34" y="95" width="270" height="76" rx="12" fill="#e1eaf8" stroke="#a9c1e3" stroke-width="2"/>
+  <text x="169" y="126" class="node">Analyzer descriptor</text>
+  <text x="169" y="151" class="detail">canonical encoding</text>
+  <rect x="34" y="197" width="270" height="76" rx="12" fill="#e1eaf8" stroke="#a9c1e3" stroke-width="2"/>
+  <text x="169" y="228" class="node">Query text</text>
+  <text x="169" y="253" class="detail">compatible normalization</text>
+  <rect x="344" y="95" width="250" height="76" rx="12" fill="#e5e0f6" stroke="#bcaee3" stroke-width="2"/>
+  <text x="469" y="126" class="node">AnalyzerId</text>
+  <text x="469" y="151" class="detail">32-byte SHA-256 digest</text>
+  <rect x="344" y="197" width="250" height="76" rx="12" fill="#e5e0f6" stroke="#bcaee3" stroke-width="2"/>
+  <text x="469" y="228" class="node">Canonical term bytes</text>
+  <text x="469" y="253" class="detail">target analyzer space</text>
+  <path class="edge" d="M304 133 H336"/>
+  <path class="edge" d="M304 235 H336"/>
+  <rect x="650" y="144" width="236" height="96" rx="12" fill="#d9eafb" stroke="#7eaad7" stroke-width="2"/>
+  <text x="768" y="179" class="node">H₁₂₈</text>
+  <text x="768" y="204" class="detail">configured term hash</text>
+  <path class="edge" d="M594 133 H618 Q631 133 631 146 V180 H642"/>
+  <path class="edge" d="M594 235 H618 Q631 235 631 222 V204 H642"/>
+  <rect x="34" y="321" width="270" height="76" rx="12" fill="#e1eaf8" stroke="#a9c1e3" stroke-width="2"/>
+  <text x="169" y="352" class="node">Numeric fieldId</text>
+  <text x="169" y="377" class="detail">schema identity</text>
+  <rect x="344" y="321" width="250" height="76" rx="12" fill="#d8eefa" stroke="#88bed8" stroke-width="2"/>
+  <text x="469" y="352" class="node">FieldTermKey</text>
+  <text x="469" y="377" class="detail">fieldId + two hash words</text>
+  <path class="edge" d="M304 359 H336"/>
+  <path class="edge" d="M768 240 V290 Q768 304 754 304 H615 Q600 304 600 320 H594"/>
+  <rect x="650" y="321" width="236" height="76" rx="12" fill="#def2e9" stroke="#8ac4ae" stroke-width="2"/>
+  <text x="768" y="352" class="node">Numeric term table</text>
+  <text x="768" y="377" class="detail">one barrel at a time</text>
+  <path class="edge" d="M594 359 H642"/>
+  <rect x="650" y="431" width="236" height="76" rx="12" fill="#def2e9" stroke="#8ac4ae" stroke-width="2"/>
+  <text x="768" y="462" class="node">Posting page range</text>
+  <text x="768" y="487" class="detail">term-owned slices</text>
+  <path class="edge" d="M768 397 V423"/>
+  <rect x="34" y="431" width="270" height="76" rx="12" fill="#f2e9db" stroke="#d7bb8d" stroke-width="2"/>
+  <text x="169" y="462" class="node">Optional local lexicon</text>
+  <text x="169" y="487" class="detail">prefix term enumeration</text>
+  <rect x="344" y="431" width="250" height="76" rx="12" fill="#f2e9db" stroke="#d7bb8d" stroke-width="2"/>
+  <text x="469" y="462" class="node">Expansion candidates</text>
+  <text x="469" y="487" class="detail">then numeric lookups</text>
+  <path class="minor" d="M304 469 H336"/>
+  <path class="minor" d="M469 431 V405"/>
+  <text x="34" y="540" class="sub">The optional lexicon does not sit on the exact-lookup path.</text>
+</svg>

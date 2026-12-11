@@ -1,0 +1,199 @@
+site_name: EGOTHOR v4
+site_url: !ENV MKDOCS_SITE_URL
+site_description: Search kernel, content analysis, document services, and regulated search applications.
+copyright: Copyright © 2026 Leo Galambos · Egothor project
+docs_dir: docs
+site_dir: build/mkdocs-site
+use_directory_urls: true
+
+theme:
+  name: material
+  custom_dir: mkdocs-theme
+  logo: assets/images/egothor-logo.png
+  favicon: assets/images/egothor-logo.png
+  language: en
+  font: false
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+    - search.highlight
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: deep purple
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: deep purple
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Search Kernel:
+      - Overview: kernel/index.md
+      - Start with the library:
+          - First persistent index: kernel/first-index.md
+          - Complete resident lifecycle: kernel/resident-lifecycle-example.md
+          - Public Java API: kernel/public-api.md
+          - SPI control plane and injection: kernel/spi-control-plane.md
+      - Theory and design:
+          - Term identity and exact lookup: kernel/term-identity.md
+          - Dynamization model: kernel/dynamization.md
+          - Dynamization strategies: kernel/dynamization-strategies.md
+      - Indexing and mutations:
+          - Fields and query capabilities: kernel/schema-and-queries.md
+          - Indexing and ordered mutations: kernel/indexing-and-mutations.md
+          - Document keys and replacement: kernel/document-key-lifecycle.md
+      - Storage and encodings:
+          - Posting pages and adaptive codecs: kernel/posting-layout.md
+          - Persistent postings format (G5): kernel/g5-file-format.md
+          - Positional evidence: kernel/position-evidence.md
+          - Positional mode planner: kernel/g5-position-mode-planner.md
+          - Hierarchical skip directories: kernel/skip-directory.md
+          - Live-document file format: kernel/live-docs-layout.md
+      - Search and ranking:
+          - Query-string syntax and execution: kernel/query-language.md
+          - Search API contracts and failures: kernel/search-api-contracts.md
+          - Boolean evaluation across barrels: kernel/boolean-query-evaluation.md
+          - Phrase and ordered proximity: kernel/phrase-and-proximity-execution.md
+          - Prefix enumeration: kernel/prefix-enumeration.md
+          - Query and lifecycle: kernel/query-and-lifecycle.md
+          - Scoring and cost: kernel/scoring-and-cost.md
+      - Persistence and assurance:
+          - Persistent generations and recovery: kernel/persistence.md
+          - Compatibility and upgrade: kernel/compatibility-and-upgrade.md
+          - Configuration comparisons and capacity: kernel/performance-methodology.md
+          - Choose a position-storage profile: kernel/measured-positional-queries.md
+          - Validation and assurance: kernel/validation-and-assurance.md
+  - Analysis and Extraction:
+      - Overview: analysis/index.md
+      - Pipeline and first use:
+          - Analysis pipeline: analysis/pipeline.md
+          - First analyzer: analysis/first-analyzer.md
+          - Character-set evidence and admission: analysis/charset-boundaries.md
+      - Linguistic analysis:
+          - Tokenization and filter execution: analysis/tokenization-and-filters.md
+          - Radixor stemming: analysis/radixor.md
+      - Source extraction:
+          - Markdown extraction: analysis/markdown-extraction.md
+          - HTML and XML extraction: analysis/html-xml-extraction.md
+          - PDF and office extraction: analysis/binary-document-extraction.md
+          - Source formats and limits: analysis/formats.md
+          - Admission and failure outcomes: analysis/admission-and-failures.md
+  - Document Store:
+      - Overview: document-store/index.md
+      - Architecture and storage:
+          - Architecture and identity: document-store/architecture.md
+          - Source identity and versions: document-store/source-identity-and-versions.md
+          - Catalog pages and payload segments: document-store/catalog-and-segments.md
+      - Security and API:
+          - Source-object security: document-store/security.md
+          - Source-key HTTP API: document-store/http-api.md
+          - Source-key route contracts: document-store/source-key-route-reference.md
+          - Backend authority and handoff: document-store/backend-handoff.md
+          - Source-to-index acceptance: document-store/source-handoff-acceptance.md
+      - Operations:
+          - Operations and recovery: document-store/operations.md
+          - Backup and restore qualification: document-store/backup-and-restore.md
+          - Restored-service acceptance: document-store/recovery-acceptance.md
+          - Signed backup evidence: document-store/backup-evidence.md
+  - Search Server:
+      - Overview: search-server/index.md
+      - Architecture and policy:
+          - Server architecture: search-server/architecture.md
+          - Security model: search-server/security-model.md
+          - Configure confidentiality and integrity: search-server/label-policy-setup.md
+      - API and administration:
+          - HTTP API: search-server/http-api.md
+          - Physical-index route reference: search-server/physical-index-api.md
+          - Raw-source ingestion: search-server/raw-source-ingestion-api.md
+          - Metaindex and federated-search routes: search-server/metaindex-api.md
+          - Pipeline registry and binding routes: search-server/pipeline-api.md
+          - Index security administration routes: search-server/index-security-api.md
+          - Local identity administration routes: search-server/identity-administration-api.md
+          - Authentication and session API: search-server/authentication-http-api.md
+          - Browser-session administration API: search-server/browser-session-api.md
+          - Local account recovery routes: search-server/account-recovery-api.md
+          - Credentials and provider-owned keys: search-server/credential-and-key-api.md
+          - External identity bindings and enrollment: search-server/external-enrollment-api.md
+          - Audit event inspection: search-server/audit-events-api.md
+          - Administration: search-server/administration.md
+      - Deployment and operations:
+          - Deployment: search-server/deployment.md
+          - Application cooperation and deployment: search-server/deployment-architecture.md
+          - Hardened deployment: search-server/hardened-deployment.md
+          - Air-gapped installation: search-server/air-gapped-deployment.md
+          - Operations: search-server/operations.md
+          - Logging and audit retention: search-server/logging-and-audit-retention.md
+          - Standalone restart and recovery: search-server/standalone-restart.md
+          - Restore state and key custody: search-server/backup-key-custody.md
+          - Server diagnostics and active requests: search-server/operational-http-api.md
+          - Regulated deployment acceptance: search-server/acceptance-and-assurance.md
+          - Multi-subject search policy witness: search-server/multi-subject-policy-witness.md
+          - External sign-in acceptance: search-server/external-provider-acceptance.md
+  - Web Client:
+      - Overview: web-client/index.md
+      - Use the application:
+          - Search user guide: web-client/user-guide.md
+          - Administrator guide: web-client/administrator-guide.md
+          - Metaindex administration: web-client/metaindex-administration.md
+          - Browser session administration: web-client/browser-session-administration.md
+          - Local role administration: web-client/local-role-administration.md
+      - Build and deploy:
+          - Browser architecture: web-client/architecture.md
+          - Deployment verification: web-client/deployment-verification.md
+  - Integrations:
+      - Overview: integrations/index.md
+      - Ingestion and examples:
+          - Local indexer: integrations/local-indexer.md
+          - Document identity across targets: integrations/local-indexer-identity.md
+          - Server upload and resume: integrations/local-indexer-server-upload.md
+          - Office and legacy-text upload: integrations/local-indexer-office-and-charset.md
+          - Runnable examples: integrations/examples.md
+      - Identity integration:
+          - Identity boundaries: integrations/identity-boundaries.md
+          - Interoperability and handoff: integrations/interoperability.md
+  - References: references.md
+  - Architecture map: architecture-map.md
+  - Product scope: status.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+extra:
+  generator: false
+
+extra_css:
+  - assets/stylesheets/extra.css
+extra_javascript:
+  - assets/javascripts/part-theme.js
+  - assets/javascripts/mathjax.js

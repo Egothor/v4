@@ -1,0 +1,34 @@
+{
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8081,
+    "publicBaseUrl": "https://egothor.example.com"
+  },
+  "session": {
+    "cookieName": "__Host-egothor_saml_sidecar",
+    "cookieSecure": true,
+    "cookieHttpOnly": true,
+    "cookieSameSite": "lax",
+    "sessionTtlSeconds": 3600,
+    "requestTtlSeconds": 300,
+    "maxActiveSessions": 4096,
+    "maxActiveRequests": 1024,
+    "allowedRedirectPrefixes": [
+      "/saml/session"
+    ]
+  },
+  "saml": {
+    "providerId": "saml",
+    "spEntityId": "egothor-saml-sp",
+    "acsUrl": "https://egothor.example.com/saml/acs",
+    "idpEntryPoint": "https://idp.example.com/sso/saml",
+    "idpIssuer": "https://idp.example.com/metadata",
+    "idpCertificatePath": "/run/secrets/egothor-saml-idp.crt",
+    "spCertificatePath": "/run/secrets/egothor-saml-sp.crt",
+    "spPrivateKeyPath": "/run/secrets/egothor-saml-sp.key",
+    "acceptedClockSkewSeconds": 120,
+    "subjectAttributeName": "uid",
+    "displayNameAttributeName": "displayName",
+    "emailAttributeName": "mail"
+  }
+}

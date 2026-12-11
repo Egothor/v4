@@ -1,0 +1,5 @@
+# Guidance Examples user-data records v1
+# Columns: externalId<TAB>documentKey<TAB>metadata<TAB>body
+customer-note-001	user:customer-note-001	source=user-data-v1;kind=keyed-note	structured customer notes can be indexed through public document input.
+anonymous-note-002		source=user-data-v1;kind=metadata-only	structured metadata-only input remains searchable without a document key.
+support-note-003	user:support-note-003	source=user-data-v1;kind=keyed-note	structured support notes keep document keys and metadata separate from body text.

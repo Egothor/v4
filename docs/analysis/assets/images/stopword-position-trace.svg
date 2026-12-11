@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320" role="img" aria-labelledby="title desc">
+  <title id="title">Stopword removal preserves source token positions</title>
+  <desc id="desc">The source tokens alpha, the, beta, and, gamma occupy positions zero through four. A stoplist removes the and and. Output tokens alpha, beta, gamma keep positions zero, two, four; the analyzer returns five consumed positions.</desc>
+  <defs>
+    <style>.bg{fill:#f4f7fb}.keep{fill:#e7f6f1;stroke:#77bfb0}.drop{fill:#fff1e2;stroke:#e2af6c}.box{stroke-width:2}.num{font:700 19px system-ui,sans-serif;fill:#17324e}.label{font:700 17px system-ui,sans-serif;fill:#17324e}.body{font:15px system-ui,sans-serif;fill:#405b72}.tag{font:700 12px system-ui,sans-serif;letter-spacing:1px;fill:#2c607f}.line{stroke:#70869a;stroke-width:2;fill:none;stroke-dasharray:5 5}</style>
+  </defs>
+  <rect class="bg" width="800" height="320" rx="18"/>
+  <text class="tag" x="25" y="39">SOURCE TOKEN STREAM</text>
+  <text class="body" x="25" y="73">Position</text>
+  <text class="num" x="169" y="73">0</text><text class="num" x="299" y="73">1</text><text class="num" x="429" y="73">2</text><text class="num" x="559" y="73">3</text><text class="num" x="689" y="73">4</text>
+  <rect class="box keep" x="130" y="91" width="112" height="74" rx="11"/><rect class="box drop" x="260" y="91" width="112" height="74" rx="11"/><rect class="box keep" x="390" y="91" width="112" height="74" rx="11"/><rect class="box drop" x="520" y="91" width="112" height="74" rx="11"/><rect class="box keep" x="650" y="91" width="112" height="74" rx="11"/>
+  <text class="label" x="151" y="126">alpha</text><text class="label" x="298" y="126">the</text><text class="label" x="422" y="126">beta</text><text class="label" x="558" y="126">and</text><text class="label" x="670" y="126">gamma</text>
+  <text class="body" x="287" y="149">removed</text><text class="body" x="547" y="149">removed</text>
+  <path class="line" d="M186 167V210M446 167V210M706 167V210"/>
+  <text class="tag" x="25" y="241">EMITTED TERMS</text>
+  <text class="label" x="153" y="241">alpha@0</text><text class="label" x="402" y="241">beta@2</text><text class="label" x="660" y="241">gamma@4</text>
+  <text class="body" x="25" y="289">Consumed-position count = 5, even though only 3 terms survive filtering.</text>
+</svg>

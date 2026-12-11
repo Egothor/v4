@@ -1,0 +1,3244 @@
+<!--
+  BSD 4-Clause License
+
+  Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+  LinkedIn: https://www.linkedin.com/in/leo-galambos/
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+
+  3. All advertising materials mentioning features or use of this software must
+     display the following acknowledgement:
+     This product includes software developed by Leo Galambos.
+
+  4. Neither the name of the copyright holder nor the names of contributors may
+     be used to endorse or promote products derived from this software without
+     specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+
+<section class="admin-console" aria-labelledby="admin-console-title">
+  @if (sessionState$ | async; as sessionState) {
+    @if (language$ | async; as language) {
+    @let sessionDisplay = safeSessionDisplay(sessionState, displayPolicy, language);
+    <header class="console-header">
+      <div>
+        <p class="eyebrow">{{ 'admin.eyebrow' | egothorTranslate }}</p>
+        <h1 id="admin-console-title">{{ 'admin.title' | egothorTranslate }}</h1>
+        <p class="visually-hidden">
+          {{ 'admin.summary' | egothorTranslate }}
+        </p>
+      </div>
+      <a mat-button routerLink="/" [attr.aria-label]="'admin.returnToSearch' | egothorTranslate">
+        {{ 'admin.returnToSearch' | egothorTranslate }}
+      </a>
+    </header>
+
+    @if (sessionState.kind === 'loading') {
+      <section class="access-state" aria-live="polite">
+        <h2>{{ 'admin.checkingAccessTitle' | egothorTranslate }}</h2>
+        <p>{{ 'admin.checkingAccessText' | egothorTranslate }}</p>
+      </section>
+    } @else if (sessionState.kind === 'anonymous') {
+      <section class="access-state" role="status">
+        <h2>{{ 'admin.requiresAdminTitle' | egothorTranslate }}</h2>
+        <p>{{ 'admin.requiresAdminText' | egothorTranslate }}</p>
+      </section>
+    } @else if (sessionState.kind === 'unavailable') {
+      <section class="access-state" role="status">
+        <h2>{{ 'admin.accessUnavailableTitle' | egothorTranslate }}</h2>
+        <p>{{ 'admin.accessUnavailableText' | egothorTranslate }}</p>
+      </section>
+    } @else if (!adminConsoleAvailable(sessionState)) {
+      <section class="access-state" role="status">
+        <h2>{{ 'admin.notAvailableTitle' | egothorTranslate }}</h2>
+        <p>{{ 'admin.requiresAdminText' | egothorTranslate }}</p>
+      </section>
+    } @else {
+      <div class="console-grid">
+        <egothor-admin-console-navigation
+          [groups]="navigationGroups"
+          [selectedItem]="selectedItem"
+          [sessionState]="sessionState"
+          [language]="language"
+          [labels]="navigationLabels"
+          [expandedGroups]="expandedNavigationGroups"
+          [mobileOpen]="mobileNavigationOpen"
+          (mobileToggled)="toggleMobileNavigation()"
+          (groupToggled)="toggleNavigationGroup($event)" />
+
+        <main class="console-content" aria-labelledby="admin-content-title">
+          <section class="status-panel" [attr.aria-label]="'admin.sessionStatus' | egothorTranslate">
+            <div>
+              <strong>{{ sessionDisplay.primaryText }}</strong>
+              @if (sessionDisplay.secondaryText) {
+                <span>{{ sessionDisplay.secondaryText }}</span>
+              }
+            </div>
+            <p>{{ 'admin.visibilityHint' | egothorTranslate }}</p>
+          </section>
+
+          @if (!selectedNavigationItemAvailable(sessionState)) {
+            <section class="access-state" role="status" aria-labelledby="admin-content-title">
+              <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+              <p>{{ 'admin.limitedTitle' | egothorTranslate }}</p>
+            </section>
+          } @else if (accountSecuritySelected()) {
+          <section class="account-security-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">{{ 'admin.accountSecurityEyebrow' | egothorTranslate }}</p>
+                <h2 id="admin-content-title">{{ 'admin.accountSecurityTitle' | egothorTranslate }}</h2>
+                <p>{{ 'admin.accountSecuritySummary' | egothorTranslate }}</p>
+              </div>
+            </div>
+            <section class="operations-summary-grid" aria-label="Local account lifecycle">
+              <article class="operations-card">
+                <h3>{{ 'admin.accountSecurityLocalTitle' | egothorTranslate }}</h3>
+                <p>{{ 'admin.accountSecurityLocalText' | egothorTranslate }}</p>
+              </article>
+              <article class="operations-card">
+                <h3>{{ 'admin.accountSecurityRecoveryTitle' | egothorTranslate }}</h3>
+                <p>{{ 'admin.accountSecurityRecoveryText' | egothorTranslate }}</p>
+                <a mat-button routerLink="/">{{ 'admin.accountSecurityOpenRecovery' | egothorTranslate }}</a>
+              </article>
+              <article class="operations-card">
+                <h3>{{ 'admin.accountSecurityUnavailableTitle' | egothorTranslate }}</h3>
+                <p>{{ 'admin.accountSecurityUnavailableText' | egothorTranslate }}</p>
+              </article>
+            </section>
+          </section>
+          } @else if (authStatusSelected()) {
+          <section class="auth-status-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">{{ 'admin.authStatusEyebrow' | egothorTranslate }}</p>
+                <h2 id="admin-content-title">{{ 'admin.authStatusTitle' | egothorTranslate }}</h2>
+                <p>
+                  {{ 'admin.authStatusSummary' | egothorTranslate }}
+                </p>
+              </div>
+            </div>
+            <section class="operations-summary-grid" [attr.aria-label]="'admin.currentSessionSummaryLabel' | egothorTranslate">
+              <article class="operations-card">
+                <h3>{{ 'admin.currentSession' | egothorTranslate }}</h3>
+                <p>{{ 'admin.subject' | egothorTranslate }}: <span class="identifier" [title]="sessionDisplay.primaryText">{{ sessionDisplay.primaryText }}</span>.</p>
+                @if (sessionDisplay.secondaryText) {
+                  <p>{{ sessionDisplay.secondaryText }}.</p>
+                } @else {
+                  <p>{{ 'admin.authenticatedTransport' | egothorTranslate }}</p>
+                }
+                @if (sessionDisplay.detailText) {
+                  <p>{{ sessionDisplay.detailText }}.</p>
+                }
+              </article>
+              <article class="operations-card">
+                <h3>{{ 'admin.trustedProxyBoundary' | egothorTranslate }}</h3>
+                @if (sessionState.authenticationMethodFamily === 'TRUSTED_PROXY_MTLS') {
+                  <p>{{ 'admin.mtlsActive' | egothorTranslate }}</p>
+                } @else {
+                  <p>{{ 'admin.mtlsInactive' | egothorTranslate }}</p>
+                }
+                <p>{{ 'admin.noCertificateDetails' | egothorTranslate }}</p>
+              </article>
+              <article class="operations-card">
+                <h3>{{ 'admin.logoutBoundary' | egothorTranslate }}</h3>
+                <p>
+                  {{ 'admin.logoutBoundaryText' | egothorTranslate }}
+                </p>
+              </article>
+            </section>
+          </section>
+          } @else if (operationsSelected()) {
+          <section class="operations-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">{{ 'admin.operationsEyebrow' | egothorTranslate }}</p>
+                <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+                <p>{{ navigationItemSummary(selectedItem, language) }}</p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshOperationsList()"
+                [disabled]="operationLoading === 'operationsRefresh'">
+                @if (operationLoading === 'operationsRefresh') {
+                  {{ 'admin.operationsRefreshing' | egothorTranslate }}
+                } @else {
+                  {{ 'admin.operationsRefresh' | egothorTranslate }}
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            @if (operationsState.kind === 'idle') {
+              <section class="access-state" role="status">
+                <h3>{{ 'admin.operationsReadyTitle' | egothorTranslate }}</h3>
+                <p>{{ 'admin.operationsReadyText' | egothorTranslate }}</p>
+              </section>
+            } @else if (operationsState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>{{ 'admin.operationsLoadingTitle' | egothorTranslate }}</h3>
+                <p>{{ 'admin.operationsLoadingText' | egothorTranslate }}</p>
+              </section>
+            } @else if (operationsState.kind === 'unavailable') {
+              <section class="access-state" role="status">
+                <h3>{{ 'admin.operationsUnavailableTitle' | egothorTranslate }}</h3>
+                <p>{{ operationsState.message }}</p>
+                @if (operationsState.reference) {
+                  <p>{{ operationsState.reference }}</p>
+                }
+              </section>
+            } @else if (operationsState.kind === 'ready') {
+              @if (selectedItem.id === 'overview' || selectedItem.id === 'health-readiness') {
+              <section class="operations-summary-grid" [attr.aria-label]="'admin.operationsSummariesLabel' | egothorTranslate">
+                <article class="operations-card">
+                  <h3>{{ 'admin.operationsLiveness' | egothorTranslate }}</h3>
+                  <p>{{ 'admin.operationsStatus' | egothorTranslate }}: {{ operationsState.liveness.status }}.</p>
+                  <p>{{ 'admin.operationsReadiness' | egothorTranslate }}: {{ operationsState.liveness.readiness }}.</p>
+                  <p>{{ 'admin.operationsLivenessSummary' | egothorTranslate }}</p>
+                </article>
+                <article class="operations-card">
+                  <h3>{{ 'admin.operationsReadiness' | egothorTranslate }}</h3>
+                  <p>{{ 'admin.operationsStatus' | egothorTranslate }}: {{ operationsState.readiness.status }}.</p>
+                  <p>{{ 'admin.operationsReadiness' | egothorTranslate }}: {{ operationsState.readiness.readiness }}.</p>
+                  <p>{{ 'admin.operationsReadinessSummary' | egothorTranslate }}</p>
+                </article>
+                @if (selectedItem.id === 'overview') {
+                <article class="operations-card">
+                  <h3>{{ 'admin.operationsServerDiagnostics' | egothorTranslate }}</h3>
+                  <p>{{ 'admin.operationsStatus' | egothorTranslate }}: {{ operationsState.diagnostics.status }}.</p>
+                  <p>{{ 'admin.operationsReadiness' | egothorTranslate }}: {{ operationsState.diagnostics.readiness }}.</p>
+                  <p>{{ 'admin.operationsDiagnosticsSummary' | egothorTranslate }}</p>
+                </article>
+                }
+              </section>
+              }
+
+              @if (selectedItem.id === 'diagnostics-fsck') {
+              <section class="operation-result" [attr.aria-label]="'admin.operationsDiagnosticsComponentsLabel' | egothorTranslate">
+                <h3>{{ 'admin.operationsDiagnosticsComponentsTitle' | egothorTranslate }}</h3>
+                @if (operationsState.diagnostics.components.length === 0) {
+                  <p>{{ 'admin.operationsDiagnosticsEmpty' | egothorTranslate }}</p>
+                } @else {
+                  <ul>
+                    @for (component of operationsState.diagnostics.components; track component.component) {
+                      <li>
+                        {{ component.component }}: {{ component.state }}; reported item count {{ component.count }}
+                      </li>
+                    }
+                  </ul>
+                }
+                @if (operationsState.diagnostics.warnings.length > 0) {
+                  <p>{{ operationsState.diagnostics.warnings.length }} {{ 'admin.operationsDiagnosticWarnings' | egothorTranslate }}</p>
+                }
+                @if (operationsState.reference) {
+                  <p>{{ operationsState.reference }}</p>
+                }
+              </section>
+              }
+
+              @if (selectedItem.id === 'active-requests') {
+              <section class="active-requests-panel" [attr.aria-label]="'admin.operationsActiveRequestsLabel' | egothorTranslate">
+                <div class="section-heading">
+                  <div>
+                    <h3>{{ 'admin.operationsActiveRequestsTitle' | egothorTranslate }}</h3>
+                    <p>{{ 'admin.operationsActiveRequestsSummary' | egothorTranslate }}</p>
+                  </div>
+                </div>
+                @if (operationsState.activeRequests.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>{{ 'admin.operationsNoActiveRequestsTitle' | egothorTranslate }}</h3>
+                    <p>{{ 'admin.operationsNoActiveRequestsText' | egothorTranslate }}</p>
+                  </section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">{{ 'admin.operationsRequest' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsMethod' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsRoute' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsFamily' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsState' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsElapsed' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsDeadline' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.operationsActions' | egothorTranslate }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (request of operationsState.activeRequests; track request.requestId) {
+                          <tr>
+                            <td><span class="identifier" [title]="request.requestId">{{ request.requestId }}</span></td>
+                            <td>{{ request.method }}</td>
+                            <td><span class="identifier" [title]="request.routeIdentifier">{{ request.routeIdentifier }}</span></td>
+                            <td>{{ request.routeFamily }}</td>
+                            <td>{{ request.state }}</td>
+                            <td>{{ request.elapsedMs }} ms</td>
+                            <td>{{ request.deadlineClass }}</td>
+                            <td>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="selectOperationsRequest(request.requestId)">
+                                @if (selectedOperationsRequestId === request.requestId) {
+                                  {{ 'admin.operationsHide' | egothorTranslate }}
+                                } @else {
+                                  {{ 'admin.operationsView' | egothorTranslate }}
+                                }
+                              </button>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="reviewActiveRequestCancellation(request.requestId)"
+                                [disabled]="operationLoading === 'activeRequestCancel'">
+                                {{ 'admin.operationsCancel' | egothorTranslate }}
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  @let selectedRequest = selectedOperationsRequest();
+                  @if (selectedRequest) {
+                    <article class="request-details" [attr.aria-label]="'admin.operationsSelectedRequestLabel' | egothorTranslate">
+                      <h3>{{ 'admin.operationsSelectedRequestTitle' | egothorTranslate }}</h3>
+                      <p>
+                        <span class="identifier" [title]="selectedRequest.requestId">{{ selectedRequest.requestId }}</span>
+                        {{ 'admin.operationsStartedAt' | egothorTranslate }} {{ selectedRequest.startedAt }}.
+                      </p>
+                      <p>
+                        {{ 'admin.operationsPrincipal' | egothorTranslate }}:
+                        <span class="identifier" [title]="selectedRequest.principalId">{{ selectedRequest.principalId }}</span>.
+                        {{ 'admin.operationsAuthentication' | egothorTranslate }}: {{ selectedRequest.authMechanism }}.
+                      </p>
+                      <p>
+                        {{ 'admin.operationsRoute' | egothorTranslate }}: {{ selectedRequest.method }}
+                        <span class="identifier" [title]="selectedRequest.routeIdentifier">{{ selectedRequest.routeIdentifier }}</span>.
+                        {{ 'admin.operationsState' | egothorTranslate }}: {{ selectedRequest.state }}.
+                      </p>
+                    </article>
+                  }
+                  @if (activeRequestCancellationReview) {
+                    <section class="operation-result" [attr.aria-label]="'admin.operationsCancellationReviewLabel' | egothorTranslate">
+                      <h3>{{ 'admin.operationsCancellationReviewTitle' | egothorTranslate }}</h3>
+                      <p>
+                        {{ 'admin.operationsRequest' | egothorTranslate }}:
+                        <span class="identifier" [title]="activeRequestCancellationReview.requestId">{{ activeRequestCancellationReview.requestId }}</span>.
+                      </p>
+                      <p>
+                        {{ 'admin.operationsCancellationTransportText' | egothorTranslate }}
+                      </p>
+                      <div class="index-actions">
+                        <button
+                          mat-button
+                          type="button"
+                          (click)="cancelActiveRequestCancellationReview()"
+                          [disabled]="operationLoading === 'activeRequestCancel'">
+                          {{ 'admin.operationsBack' | egothorTranslate }}
+                        </button>
+                        <button
+                          mat-flat-button
+                          type="button"
+                          (click)="confirmActiveRequestCancellation()"
+                          [disabled]="operationLoading === 'activeRequestCancel'">
+                          {{ 'admin.operationsConfirmProbe' | egothorTranslate }}
+                        </button>
+                      </div>
+                    </section>
+                  }
+                }
+              </section>
+              }
+            }
+          </section>
+          } @else if (metaindexAdministrationSelected()) {
+          <egothor-metaindex-admin [sessionState]="sessionState" />
+          } @else if (indexLifecycleSelected()) {
+          <section class="index-lifecycle-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Index management</p>
+                <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+                <p>{{ navigationItemSummary(selectedItem, language) }}</p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshIndexList()"
+                [disabled]="operationLoading === 'refresh'">
+                @if (operationLoading === 'refresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            @if (selectedItem.id === 'create-index') {
+            <form
+              class="create-index-form"
+              aria-label="Create standard index form"
+              (ngSubmit)="createIndex()">
+              <div>
+                <h3>Create standard index</h3>
+                <p>
+                  This UI slice creates only the committed STANDARD_PLAIN_TEXT_V1 index shape.
+                  Select the owner subject required by the backend contract.
+                </p>
+              </div>
+              <mat-form-field appearance="outline">
+                <mat-label>Index id</mat-label>
+                <input
+                  matInput
+                  name="createIndexId"
+                  type="text"
+                  maxlength="96"
+                  [(ngModel)]="createIndexId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Display name</mat-label>
+                <input
+                  matInput
+                  name="createDisplayName"
+                  type="text"
+                  maxlength="256"
+                  [(ngModel)]="createDisplayName">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Owner subject</mat-label>
+                <mat-select name="createOwnerSubjectId" [(ngModel)]="createOwnerSubjectId">
+                  @if (subjectsState.kind === 'ready') {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subject.displayName || subject.subjectId }} - {{ subject.subjectId }}
+                      </mat-option>
+                    }
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Preset</mat-label>
+                <mat-select name="createPreset" [ngModel]="createPreset" disabled>
+                  <mat-option [value]="createPreset">STANDARD_PLAIN_TEXT_V1</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <button mat-flat-button type="submit" [disabled]="operationLoading === 'create'">
+                @if (operationLoading === 'create') {
+                  Creating
+                } @else {
+                  Create index
+                }
+              </button>
+            </form>
+            }
+
+            @if (selectedItem.id !== 'create-index') {
+            @if (indexLifecycleState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>Loading indexes</h3>
+                <p>Visible index state is being refreshed.</p>
+              </section>
+            } @else if (indexLifecycleState.kind === 'unavailable') {
+              <section class="access-state" role="status">
+                <h3>Index lifecycle is unavailable.</h3>
+                <p>{{ indexLifecycleState.message }}</p>
+                @if (indexLifecycleState.reference) {
+                  <p>{{ indexLifecycleState.reference }}</p>
+                }
+              </section>
+            } @else if (indexLifecycleState.kind === 'ready') {
+              @if (indexLifecycleState.indexes.length === 0) {
+                <section class="access-state" role="status">
+                  <h3>No visible indexes</h3>
+                  <p>No indexes are visible to the current session.</p>
+                </section>
+              } @else {
+                <section
+                  class="admin-data-table index-list-table"
+                  [class.index-list-table--lifecycle]="selectedItem.id === 'indexes'"
+                  aria-label="Visible indexes">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Index</th>
+                        <th scope="col">{{ 'admin.index.state' | egothorTranslate }}</th>
+                        @if (selectedItem.id === 'indexes') {
+                          <th scope="col">{{ 'admin.index.search' | egothorTranslate }}</th>
+                          <th scope="col">{{ 'admin.index.details' | egothorTranslate }}</th>
+                        } @else {
+                          <th scope="col">Auto-start</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (index of indexLifecycleState.indexes; track index.indexId) {
+                        <tr>
+                          <td><span class="identifier" [title]="index.indexId">{{ index.indexId }}</span></td>
+                          <td>{{ index.state }}</td>
+                          @if (selectedItem.id === 'indexes') {
+                          <td>
+                            @if (index.maySearch) {
+                              {{ 'admin.index.available' | egothorTranslate }}
+                            } @else {
+                              {{ 'admin.index.unavailable' | egothorTranslate }}
+                              @if (index.searchUnavailableReason) {
+                                <span>({{ index.searchUnavailableReason }})</span>
+                              }
+                            }
+                          </td>
+                          <td>
+                            <button
+                              mat-button
+                              type="button"
+                              aria-controls="selected-index-detail"
+                              [attr.aria-expanded]="selectedLifecycleIndexId === index.indexId"
+                              (click)="selectLifecycleIndex(index.indexId)">
+                              {{ selectedLifecycleIndexId === index.indexId
+                                  ? ('admin.index.hide' | egothorTranslate)
+                                  : ('admin.index.view' | egothorTranslate) }}
+                            </button>
+                          </td>
+                          } @else {
+                          <td class="table-actions">
+                            <label class="inline-control">
+                              <input
+                                type="checkbox"
+                                [ngModel]="autoStartValue(index.indexId)"
+                                [ngModelOptions]="{ standalone: true }"
+                                (ngModelChange)="setAutoStartValue(index.indexId, $event)">
+                              Auto-start
+                            </label>
+                            <button mat-button type="button" (click)="configureAutoStart(index.indexId)" [disabled]="operationLoading === 'autoStart'">Apply</button>
+                          </td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </section>
+                @let selectedIndex = selectedLifecycleIndex();
+                @if (selectedItem.id === 'indexes' && selectedIndex) {
+                  <section id="selected-index-detail" class="request-details" aria-label="Selected index actions">
+                    <h3>{{ 'admin.index.selected' | egothorTranslate }} {{ selectedIndex.indexId }}</h3>
+                    <p>
+                      {{ 'admin.index.state' | egothorTranslate }}: {{ selectedIndex.state }}.
+                      {{ 'admin.index.search' | egothorTranslate }}:
+                      {{ selectedIndex.maySearch
+                          ? ('admin.index.available' | egothorTranslate)
+                          : ('admin.index.unavailable' | egothorTranslate) }}.
+                    </p>
+                    <div class="index-actions">
+                      <button mat-button type="button" (click)="openIndex(selectedIndex.indexId)" [disabled]="operationLoading === 'open'">Open</button>
+                      <button mat-button type="button" (click)="closeIndex(selectedIndex.indexId)" [disabled]="operationLoading === 'close'">Close</button>
+                      <button mat-button type="button" (click)="loadDiagnostics(selectedIndex.indexId)" [disabled]="operationLoading === 'diagnostics'">Diagnostics</button>
+                      <button mat-button type="button" (click)="runFsck(selectedIndex.indexId)" [disabled]="operationLoading === 'fsck'">Fsck</button>
+                    </div>
+                    <div class="index-actions">
+                      <label class="inline-control">
+                        <input
+                          type="checkbox"
+                          [ngModel]="deleteConfirmed(selectedIndex.indexId)"
+                          [ngModelOptions]="{ standalone: true }"
+                          (ngModelChange)="setDeleteConfirmation(selectedIndex.indexId, $event ? selectedIndex.indexId : '')">
+                        {{ 'admin.index.confirmSelected' | egothorTranslate }}
+                      </label>
+                      <button mat-button type="button" (click)="deleteIndex(selectedIndex.indexId)" [disabled]="!deleteConfirmed(selectedIndex.indexId) || operationLoading === 'delete'">Delete</button>
+                    </div>
+                  </section>
+                }
+              }
+            }
+            }
+
+            @if (operationResult) {
+              <section class="operation-result" aria-label="Operation result">
+                <h3>{{ operationResult.action }}</h3>
+                <p>
+                  Status: {{ operationResult.status }}. Readiness: {{ operationResult.readiness }}.
+                  Target: {{ operationResult.targetId }}.
+                </p>
+                <p>{{ operationResult.reason }}</p>
+                @if (operationResult.components.length > 0) {
+                  <ul>
+                    @for (component of operationResult.components; track component.component) {
+                      <li>
+                        {{ component.component }}: {{ component.state }} ({{ component.reason }},
+                        reported item count {{ component.count }})
+                      </li>
+                    }
+                  </ul>
+                }
+                @if (operationResult.warnings.length > 0) {
+                  <ul>
+                    @for (warning of operationResult.warnings; track warning) {
+                      <li>{{ warning }}</li>
+                    }
+                  </ul>
+                }
+              </section>
+            }
+          </section>
+          } @else if (pipelineAdministrationSelected()) {
+          <section class="pipeline-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Pipeline administration</p>
+                <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+                <p>{{ navigationItemSummary(selectedItem, language) }}</p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshPipelineList()"
+                [disabled]="operationLoading === 'pipelineRefresh'">
+                @if (operationLoading === 'pipelineRefresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            @if (pipelineState.kind === 'idle') {
+              <section class="access-state" role="status">
+                <h3>Pipeline administration is ready to refresh.</h3>
+                <p>Use Refresh to load the current component and template snapshot.</p>
+              </section>
+            } @else if (pipelineState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>Loading pipeline administration</h3>
+                <p>Pipeline components and templates are being refreshed.</p>
+              </section>
+            } @else if (pipelineState.kind === 'unavailable') {
+              <section class="access-state" role="status">
+                <h3>Pipeline administration is unavailable.</h3>
+                <p>{{ pipelineState.message }}</p>
+                @if (pipelineState.reference) {
+                  <p>{{ pipelineState.reference }}</p>
+                }
+              </section>
+            } @else if (pipelineState.kind === 'ready') {
+              @if (selectedItem.id === 'pipeline-templates') {
+              <section class="admin-table-list" aria-label="Pipeline component discovery">
+                <h3>Components</h3>
+                @if (pipelineState.components.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>No components</h3>
+                    <p>No pipeline components are visible to the current session.</p>
+                  </section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Component</th>
+                          <th scope="col">Kind</th>
+                          <th scope="col">Version</th>
+                          <th scope="col">Simulation</th>
+                          <th scope="col">State</th>
+                          <th scope="col">Fingerprint</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (component of pipelineState.components; track component.componentId) {
+                          <tr>
+                            <td><span class="identifier" [title]="safePipelineDisplay(component.componentId)">{{ safePipelineDisplay(component.componentId) }}</span></td>
+                            <td>{{ component.kind }}</td>
+                            <td>{{ safePipelineDisplay(component.behaviorVersion) }}</td>
+                            <td>{{ component.simulationPolicy }}</td>
+                            <td>Deprecated {{ component.deprecated }} / disabled {{ component.disabled }}</td>
+                            <td><span class="identifier" [title]="component.descriptorFingerprint">{{ component.descriptorFingerprint }}</span></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              <section class="admin-table-list" aria-label="Pipeline template inventory">
+                <h3>Templates</h3>
+                @if (pipelineState.templates.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>No templates</h3>
+                    <p>No pipeline templates are visible to the current session.</p>
+                  </section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Template</th>
+                          <th scope="col">State</th>
+                          <th scope="col">Version</th>
+                          <th scope="col">Analyzer</th>
+                          <th scope="col">Fingerprint</th>
+                          <th scope="col">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (template of pipelineState.templates; track template.templateId) {
+                          <tr>
+                            <td>
+                              <span class="identifier" [title]="safePipelineDisplay(template.templateId)">{{ safePipelineDisplay(template.templateId) }}</span>
+                              <p>{{ safePipelineDisplay(template.displayName) }}</p>
+                            </td>
+                            <td>{{ template.state }}</td>
+                            <td>{{ template.version }}</td>
+                            <td><span class="identifier" [title]="template.analyzerId">{{ template.analyzerId }}</span></td>
+                            <td><span class="identifier" [title]="template.descriptorFingerprint">{{ template.descriptorFingerprint }}</span></td>
+                            <td class="table-actions">
+                              <button mat-button type="button" (click)="loadPipelineTemplate(template.templateId)">Detail</button>
+                              <label class="inline-control">
+                                <input
+                                  type="checkbox"
+                                  [ngModel]="pipelineTemplateConfirmed(template)"
+                                  [ngModelOptions]="{ standalone: true }"
+                                  (ngModelChange)="setPipelineTemplateConfirmed(template, $event)">
+                                Confirm selected template
+                              </label>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="activatePipelineTemplate(template)"
+                                [disabled]="!pipelineTemplateConfirmed(template) || operationLoading === 'pipelineMutation'">
+                                Activate
+                              </button>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="deprecatePipelineTemplate(template)"
+                                [disabled]="!pipelineTemplateConfirmed(template) || operationLoading === 'pipelineMutation'">
+                                Deprecate
+                              </button>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="disablePipelineTemplate(template)"
+                                [disabled]="!pipelineTemplateConfirmed(template) || operationLoading === 'pipelineMutation'">
+                                Disable
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              @if (pipelineState.selectedTemplate) {
+                <section class="operation-result" aria-label="Pipeline template detail">
+                  <h3>{{ safePipelineDisplay(pipelineState.selectedTemplate.displayName) }}</h3>
+                  <p>
+                    Template:
+                    <span class="identifier" [title]="safePipelineDisplay(pipelineState.selectedTemplate.templateId)">{{ safePipelineDisplay(pipelineState.selectedTemplate.templateId) }}</span>.
+                    State: {{ pipelineState.selectedTemplate.state }}.
+                  </p>
+                  @if (pipelineState.selectedTemplate.descriptor) {
+                    <p>
+                      Analyzer {{ safePipelineDisplay(pipelineState.selectedTemplate.descriptor.analyzerName) }};
+                      tokenizer {{ safePipelineDisplay(pipelineState.selectedTemplate.descriptor.tokenizerComponentId) }};
+                      language {{ safePipelineDisplay(pipelineState.selectedTemplate.descriptor.languageTag) }};
+                      case folding {{ safePipelineDisplay(pipelineState.selectedTemplate.descriptor.caseFolding) }};
+                      stemming {{ safePipelineDisplay(pipelineState.selectedTemplate.descriptor.stemming) }}.
+                    </p>
+                    @if (pipelineState.selectedTemplate.descriptor.tokenFilterComponentIds.length > 0) {
+                      <p>Token filters: {{ safePipelineDisplayList(pipelineState.selectedTemplate.descriptor.tokenFilterComponentIds) }}</p>
+                    }
+                  }
+                </section>
+              }
+              }
+
+              @if (selectedItem.id === 'index-template-bindings') {
+              <section class="admin-form review-form" aria-label="Bind pipeline template form">
+                <h3>Bind template snapshot</h3>
+                <p>
+                  Binding uses the selected template id, version, and descriptor fingerprint to
+                  materialize an index-local snapshot.
+                </p>
+                <mat-form-field appearance="outline">
+                  <mat-label>Index</mat-label>
+                  <mat-select name="pipelineBindIndexId" [(ngModel)]="pipelineBindIndexId">
+                    @if (indexLifecycleState.kind === 'ready') {
+                      @for (index of indexLifecycleState.indexes; track index.indexId) {
+                        <mat-option [value]="index.indexId">
+                          {{ index.indexId }} - {{ index.state }}
+                        </mat-option>
+                      }
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Template</mat-label>
+                  <mat-select name="pipelineBindTemplateId" [(ngModel)]="pipelineBindTemplateId" (selectionChange)="selectPipelineBindingTemplate($event.value)">
+                    @for (template of pipelineState.templates; track template.templateId) {
+                      <mat-option [value]="template.templateId">
+                        {{ pipelineTemplateOptionLabel(template) }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Version</mat-label>
+                  <input matInput name="pipelineBindVersion" type="number" min="1" [(ngModel)]="pipelineBindVersion">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Descriptor fingerprint</mat-label>
+                  <input matInput name="pipelineBindFingerprint" maxlength="80" [(ngModel)]="pipelineBindFingerprint">
+                </mat-form-field>
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="reviewPipelineTemplateBinding()"
+                  [disabled]="operationLoading === 'pipelineMutation'">
+                  Review binding
+                </button>
+                @if (pipelineBindingReview) {
+                  <section class="operation-result" aria-label="Pipeline binding review">
+                    <h3>Review binding</h3>
+                    <p>
+                      Index:
+                      <span class="identifier" [title]="safePipelineDisplay(pipelineBindingReview.indexId)">{{ safePipelineDisplay(pipelineBindingReview.indexId) }}</span>.
+                    </p>
+                    <p>
+                      Template:
+                      <span class="identifier" [title]="safePipelineDisplay(pipelineBindingReview.templateId)">{{ safePipelineDisplay(pipelineBindingReview.templateId) }}</span>,
+                      version {{ pipelineBindingReview.version }}.
+                    </p>
+                    <p>
+                      Confirming binds a detached index-local snapshot of the selected template
+                      descriptor fingerprint. Later global template edits do not change this
+                      binding.
+                    </p>
+                    <div class="index-actions">
+                      <button
+                        mat-button
+                        type="button"
+                        (click)="cancelPipelineTemplateBindingReview()"
+                        [disabled]="operationLoading === 'pipelineMutation'">
+                        Back
+                      </button>
+                      <button
+                        mat-flat-button
+                        type="button"
+                        (click)="bindPipelineTemplate()"
+                        [disabled]="operationLoading === 'pipelineMutation'">
+                        Confirm bind
+                      </button>
+                    </div>
+                  </section>
+                }
+              </section>
+
+              @if (pipelineState.bindResult) {
+                <section class="operation-result" aria-label="Pipeline binding result">
+                  <h3>Binding result</h3>
+                  <p>
+                    Index <span class="identifier" [title]="safePipelineDisplay(pipelineState.bindResult.indexId)">{{ safePipelineDisplay(pipelineState.bindResult.indexId) }}</span>
+                    is now {{ safePipelineDisplay(pipelineState.bindResult.state) }}.
+                  </p>
+                </section>
+              }
+              }
+
+              @if (selectedItem.id === 'pipeline-templates') {
+              <section class="admin-form" aria-label="Pipeline template simulation form">
+                <h3>Simulate stored template</h3>
+                <p>Simulation input is bounded to 4096 characters and is cleared after submission.</p>
+                <mat-form-field appearance="outline">
+                  <mat-label>Template</mat-label>
+                  <mat-select name="pipelineSimulationTemplateId" [(ngModel)]="pipelineSimulationTemplateId">
+                    @for (template of pipelineState.templates; track template.templateId) {
+                      <mat-option [value]="template.templateId">
+                        {{ pipelineTemplateOptionLabel(template) }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Simulation input</mat-label>
+                  <textarea
+                    matInput
+                    name="pipelineSimulationInput"
+                    maxlength="4096"
+                    rows="3"
+                    [(ngModel)]="pipelineSimulationInput"></textarea>
+                </mat-form-field>
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="simulatePipelineTemplate()"
+                  [disabled]="operationLoading === 'pipelineMutation'">
+                  Simulate
+                </button>
+              </section>
+
+              @if (pipelineState.simulation) {
+                <section class="operation-result" aria-label="Pipeline simulation result">
+                  <h3>Simulation result</h3>
+                  <p>
+                    Tokens: {{ pipelineState.simulation.tokenCount }}.
+                    Diagnostics: {{ pipelineState.simulation.diagnosticCount }}.
+                    Truncated: {{ pipelineState.simulation.truncated }}.
+                  </p>
+                  <p>
+                    Descriptor:
+                    <span class="identifier" [title]="pipelineState.simulation.descriptorFingerprint">{{ pipelineState.simulation.descriptorFingerprint }}</span>.
+                  </p>
+                  @if (pipelineState.simulation.tokens.length > 0) {
+                    <ul>
+                      @for (token of pipelineState.simulation.tokens; track $index) {
+                        <li>{{ token.kind }} offsets {{ token.startOffset }}-{{ token.endOffset }}</li>
+                      }
+                    </ul>
+                  }
+                  @if (pipelineState.simulation.diagnosticCount > 0) {
+                    <p>{{ pipelineState.simulation.diagnosticCount }} diagnostic message(s) were returned.</p>
+                  }
+                </section>
+              }
+
+              <section class="admin-form review-form" aria-label="Pipeline simulation policy form">
+                <h3>Component simulation policy</h3>
+                <p>Select a returned component and confirm the policy update.</p>
+                <mat-form-field appearance="outline">
+                  <mat-label>Component</mat-label>
+                  <mat-select name="pipelinePolicyComponentId" [(ngModel)]="pipelinePolicyComponentId">
+                    @for (component of pipelineState.components; track component.componentId) {
+                      <mat-option [value]="component.componentId">
+                        {{ safePipelineDisplay(component.componentId) }} - {{ component.kind }}, {{ component.simulationPolicy }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Policy</mat-label>
+                  <mat-select name="pipelinePolicyValue" [(ngModel)]="pipelinePolicyValue">
+                    <mat-option value="ALLOWED">ALLOWED</mat-option>
+                    <mat-option value="PROHIBITED">PROHIBITED</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <label class="inline-control">
+                  <input
+                    type="checkbox"
+                    name="pipelinePolicyConfirmation"
+                    [ngModel]="pipelinePolicyConfirmed()"
+                    (ngModelChange)="setPipelinePolicyConfirmed($event)">
+                  Confirm selected component policy update
+                </label>
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="updatePipelineComponentSimulationPolicy()"
+                  [disabled]="operationLoading === 'pipelineMutation'">
+                  Update policy
+                </button>
+              </section>
+
+              <section class="access-state" role="status">
+                <h3>Template creation and descriptor simulation are not implemented in this UI slice.</h3>
+                <p>
+                  The committed backend supports descriptor-oriented routes, but this slice avoids
+                  raw descriptor editing and draft descriptor simulation until a separate structured
+                  UI design is selected.
+                </p>
+              </section>
+              }
+            }
+          </section>
+          } @else if (apiKeyLifecycleSelected()) {
+          <section class="api-key-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">API-key lifecycle</p>
+                <h2 id="admin-content-title">API-key credentials</h2>
+                <p>
+                  API credentials are issued for operator, CLI, bootstrap, automation, or
+                  advanced-administrator custody. They are not browser login credentials.
+                </p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshApiKeyList()"
+                [disabled]="operationLoading === 'apiKeyRefresh' || operationLoading === 'apiKeyMutation'">
+                @if (operationLoading === 'apiKeyRefresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            @if (apiKeyState.kind === 'idle') {
+              <section class="access-state" role="status">
+                <h3>API-key lifecycle administration is ready to refresh.</h3>
+                <p>Use Refresh to load redacted credential lifecycle summaries.</p>
+              </section>
+            } @else if (apiKeyState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>Loading API-key lifecycle summaries.</h3>
+              </section>
+            } @else if (apiKeyState.kind === 'unavailable') {
+              <section class="access-state" role="alert">
+                <h3>API-key lifecycle administration is unavailable.</h3>
+                <p>{{ apiKeyState.message }}</p>
+                @if (apiKeyState.reference) {
+                  <p>{{ apiKeyState.reference }}</p>
+                }
+              </section>
+            } @else {
+              @if (apiKeyState.oneTimeSecret && apiKeyState.issuedApiKey) {
+                <section class="custody-panel" role="status">
+                  <p class="eyebrow">Display once</p>
+                  <h3>Store this API key outside the browser now.</h3>
+                  <p>
+                    This secret is returned only once. It is kept in component memory for this
+                    panel and clears when you refresh, navigate away, or start another operation.
+                  </p>
+                  <dl class="detail-list">
+                    <div>
+                      <dt>Credential</dt>
+                      <dd><code class="identifier">{{ safeApiKeyDisplay(apiKeyState.issuedApiKey.credentialId) }}</code></dd>
+                    </div>
+                    <div>
+                      <dt>One-time API key</dt>
+                      <dd><code class="identifier secret-value">{{ apiKeyState.oneTimeSecret }}</code></dd>
+                    </div>
+                  </dl>
+                </section>
+              }
+
+              <section class="data-section">
+                <div class="section-heading compact">
+                  <div>
+                    <h3>Credential inventory</h3>
+                    <p>Inventory is redacted and never includes bearer secrets or verifier internals.</p>
+                  </div>
+                </div>
+                @if (apiKeyState.apiKeys.length === 0) {
+                  <p class="empty-state">No API-key credentials were returned.</p>
+                } @else {
+                  <div class="table-wrap">
+                    <table class="data-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Credential</th>
+                          <th scope="col">Subject</th>
+                          <th scope="col">Status</th>
+                          <th scope="col">Validity</th>
+                          <th scope="col">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (apiKey of apiKeyState.apiKeys; track apiKey.credentialId) {
+                          <tr [class.selected-row]="apiKeySelected(apiKey.credentialId)">
+                            <td><code class="identifier">{{ safeApiKeyDisplay(apiKey.credentialId) }}</code></td>
+                            <td><code class="identifier">{{ safeApiKeyDisplay(apiKey.subjectId) }}</code></td>
+                            <td>{{ apiKey.status }}</td>
+                            <td>
+                              {{ apiKey.notBefore ?? 'No activation bound' }} /
+                              {{ apiKey.notAfter ?? 'No expiration bound' }}
+                            </td>
+                            <td class="table-actions">
+                              <button mat-button type="button" (click)="selectApiKey(apiKey.credentialId)">
+                                {{ apiKeySelected(apiKey.credentialId) ? 'Hide' : 'Details' }}
+                              </button>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="reviewApiKeyDisable(apiKey.credentialId)"
+                                [disabled]="apiKey.status === 'DISABLED' || operationLoading === 'apiKeyMutation'">
+                                Disable
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+
+                @if (selectedApiKey(); as apiKey) {
+                  <article class="detail-panel">
+                    <h3>Selected credential</h3>
+                    <dl class="detail-list">
+                      <div>
+                        <dt>Credential id</dt>
+                        <dd><code class="identifier">{{ safeApiKeyDisplay(apiKey.credentialId) }}</code></dd>
+                      </div>
+                      <div>
+                        <dt>Subject</dt>
+                        <dd><code class="identifier">{{ safeApiKeyDisplay(apiKey.subjectId) }}</code></dd>
+                      </div>
+                      <div>
+                        <dt>Status</dt>
+                        <dd>{{ apiKey.status }}</dd>
+                      </div>
+                    </dl>
+                  </article>
+                }
+              </section>
+
+              <section class="form-grid">
+                <article class="form-card">
+                  <h3>Issue API key</h3>
+                  <mat-form-field>
+                    <mat-label>Subject</mat-label>
+                    <mat-select name="apiKeyIssueSubjectId" [(ngModel)]="apiKeyIssueSubjectId">
+                      @if (subjectsState.kind === 'ready') {
+                        @for (subject of subjectsState.items; track subject.subjectId) {
+                          <mat-option [value]="subject.subjectId">
+                            {{ subjectOptionLabel(subject) }}
+                          </mat-option>
+                        }
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <mat-form-field>
+                    <mat-label>Verifier key reference id</mat-label>
+                    <input matInput [(ngModel)]="apiKeyIssueVerificationSecretRef" maxlength="64" autocomplete="off" />
+                  </mat-form-field>
+                  <mat-form-field>
+                    <mat-label>Not before</mat-label>
+                    <input matInput [(ngModel)]="apiKeyIssueNotBefore" maxlength="40" autocomplete="off" />
+                  </mat-form-field>
+                  <mat-form-field>
+                    <mat-label>Not after</mat-label>
+                    <input matInput [(ngModel)]="apiKeyIssueNotAfter" maxlength="40" autocomplete="off" />
+                  </mat-form-field>
+                  <button
+                    mat-flat-button
+                    type="button"
+                    (click)="reviewApiKeyIssue()"
+                    [disabled]="operationLoading === 'apiKeyMutation'">
+                    Review issue
+                  </button>
+                </article>
+
+                <article class="form-card">
+                  <h3>Disable API key</h3>
+                  <mat-form-field>
+                    <mat-label>Credential</mat-label>
+                    <mat-select name="apiKeyDisableCredentialId" [(ngModel)]="apiKeyDisableCredentialId">
+                      @for (apiKey of apiKeyState.apiKeys; track apiKey.credentialId) {
+                        <mat-option [value]="apiKey.credentialId" [disabled]="apiKey.status === 'DISABLED'">
+                          {{ apiKeyOptionLabel(apiKey) }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <button
+                    mat-flat-button
+                    type="button"
+                    (click)="reviewApiKeyDisable()"
+                    [disabled]="operationLoading === 'apiKeyMutation'">
+                    Review disable
+                  </button>
+                </article>
+              </section>
+
+              @if (apiKeyOperationReview) {
+                <section class="review-panel" role="status">
+                  <p class="eyebrow">Review required</p>
+                  <h3>
+                    @if (apiKeyOperationReview.operation === 'issue') {
+                      Issue API-key credential
+                    } @else {
+                      Disable API-key credential
+                    }
+                  </h3>
+                  <dl class="detail-list">
+                    @if (apiKeyOperationReview.subjectId) {
+                      <div>
+                        <dt>Subject</dt>
+                        <dd><code class="identifier">{{ safeApiKeyDisplay(apiKeyOperationReview.subjectId) }}</code></dd>
+                      </div>
+                    }
+                    @if (apiKeyOperationReview.verificationSecretRef) {
+                      <div>
+                        <dt>Verifier key reference</dt>
+                        <dd><code class="identifier">{{ safeApiKeyDisplay(apiKeyOperationReview.verificationSecretRef) }}</code></dd>
+                      </div>
+                    }
+                    @if (apiKeyOperationReview.credentialId) {
+                      <div>
+                        <dt>Credential</dt>
+                        <dd><code class="identifier">{{ safeApiKeyDisplay(apiKeyOperationReview.credentialId) }}</code></dd>
+                      </div>
+                    }
+                  </dl>
+                  <div class="button-row">
+                    <button mat-button type="button" (click)="cancelApiKeyReview()">Cancel</button>
+                    <button
+                      mat-flat-button
+                      type="button"
+                      (click)="confirmApiKeyOperation()"
+                      [disabled]="operationLoading === 'apiKeyMutation'">
+                      @if (operationLoading === 'apiKeyMutation') {
+                        Working
+                      } @else {
+                        Confirm
+                      }
+                    </button>
+                  </div>
+                </section>
+              }
+            }
+          </section>
+          } @else if (externalIdentityAdministrationSelected()) {
+          <section class="external-identity-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">External identity administration</p>
+                <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+                <p>{{ navigationItemSummary(selectedItem, language) }}</p>
+                <p class="visually-hidden">This area does not implement OIDC/SAML protocol flows or provider sign-in buttons.</p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshExternalIdentityList()"
+                [disabled]="operationLoading === 'externalIdentityRefresh'">
+                @if (operationLoading === 'externalIdentityRefresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            @if (selectedItem.id === 'enrollment-provisioning') {
+            <form class="admin-form review-form" aria-label="External identity window form">
+              <h3>Summary windows</h3>
+              <p>Only bounded route windows are requested. Raw evidence, claims, tokens, and provider confidential material are not shown.</p>
+              <mat-form-field appearance="outline">
+                <mat-label>Policy limit</mat-label>
+                <mat-select name="externalPolicyLimit" [(ngModel)]="externalPolicyLimit">
+                  <mat-option [value]="10">10</mat-option>
+                  <mat-option [value]="20">20</mat-option>
+                  <mat-option [value]="50">50</mat-option>
+                  <mat-option [value]="100">100</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Pending enrollment limit</mat-label>
+                <mat-select name="externalEnrollmentLimit" [(ngModel)]="externalEnrollmentLimit">
+                  <mat-option [value]="10">10</mat-option>
+                  <mat-option [value]="20">20</mat-option>
+                  <mat-option [value]="50">50</mat-option>
+                  <mat-option [value]="100">100</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </form>
+            }
+
+            @if (externalIdentityState.kind === 'idle') {
+              <section class="access-state" role="status">
+                <h3>External identity administration is ready to refresh.</h3>
+                <p>Use Refresh to load normalized external identity administration summaries.</p>
+              </section>
+            } @else if (externalIdentityState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>Loading external identity administration</h3>
+                <p>Bindings, enrollment policies, and pending enrollment summaries are being refreshed.</p>
+              </section>
+            } @else if (externalIdentityState.kind === 'unavailable') {
+              <section class="access-state" role="status">
+                <h3>External identity administration is unavailable.</h3>
+                <p>{{ externalIdentityState.message }}</p>
+                @if (externalIdentityState.reference) {
+                  <p>{{ externalIdentityState.reference }}</p>
+                }
+              </section>
+            } @else if (externalIdentityState.kind === 'ready') {
+              @if (selectedItem.id === 'external-bindings') {
+              <section class="active-requests-panel" aria-label="External identity binding inventory">
+                <div class="section-heading"><div><h3>Bindings</h3><p>Only redacted normalized binding summaries are shown.</p></div></div>
+                @if (externalIdentityState.bindings.length === 0) {
+                  <section class="access-state" role="status"><h3>No bindings</h3><p>No external identity bindings are visible to the current session.</p></section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead><tr><th scope="col">Mapping</th><th scope="col">Subject</th><th scope="col">Provider</th><th scope="col">Evidence</th><th scope="col">Enabled</th><th scope="col">Details</th></tr></thead>
+                      <tbody>
+                        @for (binding of externalIdentityState.bindings; track binding.mappingId) {
+                          <tr>
+                            <td><span class="identifier" [title]="safeExternalIdentityDisplay(binding.mappingId)">{{ safeExternalIdentityDisplay(binding.mappingId) }}</span></td>
+                            <td><span class="identifier" [title]="safeExternalIdentityDisplay(binding.subjectId)">{{ safeExternalIdentityDisplay(binding.subjectId) }}</span></td>
+                            <td>{{ safeExternalIdentityDisplay(binding.providerId) }}</td>
+                            <td>{{ safeExternalIdentityDisplay(binding.evidenceKindId) }}</td>
+                            <td>{{ binding.enabled }}</td>
+                            <td><button mat-button type="button" (click)="selectExternalBinding(binding.mappingId)">{{ externalBindingSelected(binding.mappingId) ? 'Hide' : 'View' }}</button></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              @let selectedBinding = selectedExternalBinding();
+              @if (selectedBinding) {
+                <section class="request-details" aria-label="Selected external binding">
+                  <h3>Selected binding</h3>
+                  <p>
+                    Mapping <span class="identifier" [title]="safeExternalIdentityDisplay(selectedBinding.mappingId)">{{ safeExternalIdentityDisplay(selectedBinding.mappingId) }}</span>
+                    binds subject <span class="identifier" [title]="safeExternalIdentityDisplay(selectedBinding.subjectId)">{{ safeExternalIdentityDisplay(selectedBinding.subjectId) }}</span>.
+                  </p>
+                  <p>Provider {{ safeExternalIdentityDisplay(selectedBinding.providerId) }}; mode {{ safeExternalIdentityDisplay(selectedBinding.bindingMode) }}.</p>
+                  <p>Evidence schema {{ safeExternalIdentityDisplay(selectedBinding.evidenceSchemaId) }}; fingerprint {{ safeExternalIdentityDisplay(selectedBinding.evidenceFingerprint) }}.</p>
+                  <p>Raw evidence, claims, tokens, provider confidential material, certificate details, and backend internals are not shown.</p>
+                </section>
+              }
+              }
+
+              @if (selectedItem.id === 'enrollment-provisioning') {
+              <section class="active-requests-panel" aria-label="External enrollment policies">
+                <div class="section-heading"><div><h3>Enrollment policies</h3><p>Policy summaries are bounded and redacted by the backend route.</p></div></div>
+                @if (externalIdentityState.policies.length === 0) {
+                  <section class="access-state" role="status"><h3>No policies</h3><p>No enrollment policies are visible in the current window.</p></section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead><tr><th scope="col">Policy</th><th scope="col">Mode</th><th scope="col">Provider</th><th scope="col">Evidence</th><th scope="col">Pending</th><th scope="col">Details</th></tr></thead>
+                      <tbody>
+                        @for (policy of externalIdentityState.policies; track policy.policyId) {
+                          <tr>
+                            <td><span class="identifier" [title]="safeExternalIdentityDisplay(policy.policyId)">{{ safeExternalIdentityDisplay(policy.policyId) }}</span></td>
+                            <td>{{ policy.mode }}</td>
+                            <td>{{ safeExternalIdentityDisplay(policy.providerId) }}</td>
+                            <td>{{ safeExternalIdentityDisplay(policy.evidenceKindId) }}</td>
+                            <td>{{ policy.fallbackToPending }}</td>
+                            <td><button mat-button type="button" (click)="selectExternalPolicy(policy.policyId)">{{ externalPolicySelected(policy.policyId) ? 'Hide' : 'View' }}</button></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              @let selectedPolicy = selectedExternalPolicy();
+              @if (selectedPolicy) {
+                <section class="request-details" aria-label="Selected external enrollment policy">
+                  <h3>Selected policy</h3>
+                  <p>Policy <span class="identifier" [title]="safeExternalIdentityDisplay(selectedPolicy.policyId)">{{ safeExternalIdentityDisplay(selectedPolicy.policyId) }}</span> is {{ selectedPolicy.enabled ? 'enabled' : 'disabled' }}.</p>
+                  <p>Provider {{ safeExternalIdentityDisplay(selectedPolicy.providerId) }}; schema {{ safeExternalIdentityDisplay(selectedPolicy.evidenceSchemaId) }}.</p>
+                  <p>Match mode {{ selectedPolicy.matchMode }}. Pending TTL {{ selectedPolicy.pendingTtlMinutes }} minutes.</p>
+                </section>
+              }
+
+              <section class="active-requests-panel" aria-label="Pending external enrollments">
+                <div class="section-heading"><div><h3>Pending enrollments</h3><p>Pending enrollment summaries never include raw external evidence or claims.</p></div></div>
+                @if (externalIdentityState.enrollments.length === 0) {
+                  <section class="access-state" role="status"><h3>No pending enrollments</h3><p>No pending external enrollment summaries are visible in the current window.</p></section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead><tr><th scope="col">Enrollment</th><th scope="col">Policy</th><th scope="col">State</th><th scope="col">Provider</th><th scope="col">Attempts</th><th scope="col">Details</th></tr></thead>
+                      <tbody>
+                        @for (enrollment of externalIdentityState.enrollments; track enrollment.enrollmentId) {
+                          <tr>
+                            <td><span class="identifier" [title]="safeExternalIdentityDisplay(enrollment.enrollmentId)">{{ safeExternalIdentityDisplay(enrollment.enrollmentId) }}</span></td>
+                            <td>{{ safeExternalIdentityDisplay(enrollment.policyId) }}</td>
+                            <td>{{ enrollment.state }}</td>
+                            <td>{{ safeExternalIdentityDisplay(enrollment.providerId) }}</td>
+                            <td>{{ enrollment.attemptCount }}</td>
+                            <td><button mat-button type="button" (click)="selectExternalEnrollment(enrollment.enrollmentId)">{{ externalEnrollmentSelected(enrollment.enrollmentId) ? 'Hide' : 'View' }}</button></td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              @let selectedEnrollment = selectedExternalEnrollment();
+              @if (selectedEnrollment) {
+                <section class="request-details" aria-label="Selected pending external enrollment">
+                  <h3>Selected pending enrollment</h3>
+                  <p>Enrollment <span class="identifier" [title]="safeExternalIdentityDisplay(selectedEnrollment.enrollmentId)">{{ safeExternalIdentityDisplay(selectedEnrollment.enrollmentId) }}</span> is {{ selectedEnrollment.state }}.</p>
+                  <p>Evidence schema {{ safeExternalIdentityDisplay(selectedEnrollment.evidenceSchemaId) }}; digest {{ safeExternalIdentityDisplay(selectedEnrollment.evidenceFingerprint) }}.</p>
+                  <p>Claims digest is {{ selectedEnrollment.claimsDigest ? safeExternalIdentityDisplay(selectedEnrollment.claimsDigest) : 'not returned' }}.</p>
+                </section>
+              }
+              }
+
+              <section class="policy-form-grid" aria-label="External identity operations">
+                @if (selectedItem.id === 'external-bindings') {
+	                <form class="admin-form review-form" aria-label="External binding form">
+	                  <h3>Binding lifecycle</h3>
+	                  <p>Bind a subject to normalized external evidence. The form accepts only bounded identifiers and sha256 fingerprint values.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Mapping for update/disable</mat-label>
+	                    <mat-select name="externalBindingMappingId" [(ngModel)]="externalBindingMappingId">
+	                      @for (binding of externalIdentityState.bindings; track binding.mappingId) {
+	                        <mat-option [value]="binding.mappingId">
+	                          {{ safeExternalIdentityDisplay(binding.mappingId) }} - {{ safeExternalIdentityDisplay(binding.subjectId) }}, {{ safeExternalIdentityDisplay(binding.providerId) }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Subject</mat-label>
+	                    <mat-select name="externalBindingSubjectId" [(ngModel)]="externalBindingSubjectId">
+	                      @if (subjectsState.kind === 'ready') {
+	                        @for (subject of subjectsState.items; track subject.subjectId) {
+	                          <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                        }
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Known provider</mat-label>
+	                    <mat-select name="externalBindingProviderId" [(ngModel)]="externalBindingProviderId">
+	                      @for (providerId of externalProviderIds(); track providerId) {
+	                        <mat-option [value]="providerId">{{ safeExternalIdentityDisplay(providerId) }}</mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <details class="advanced-id-fallback">
+	                    <summary>Advanced provider id fallback</summary>
+	                    <mat-form-field appearance="outline"><mat-label>Provider id</mat-label><input matInput name="externalBindingProviderIdFallback" maxlength="64" [(ngModel)]="externalBindingProviderId"></mat-form-field>
+	                  </details>
+                  <mat-form-field appearance="outline"><mat-label>Certificate fingerprint sha256</mat-label><input matInput name="externalBindingCertificateFingerprint" maxlength="80" [(ngModel)]="externalBindingCertificateFingerprint"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Evidence kind</mat-label><input matInput name="externalBindingEvidenceKindId" maxlength="128" [(ngModel)]="externalBindingEvidenceKindId"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Evidence schema</mat-label><input matInput name="externalBindingEvidenceSchemaId" maxlength="128" [(ngModel)]="externalBindingEvidenceSchemaId"></mat-form-field>
+                  <button mat-flat-button type="button" (click)="reviewExternalBinding('createBinding')" [disabled]="operationLoading === 'externalIdentityMutation'">Review create</button>
+                  <button mat-button type="button" (click)="reviewExternalBinding('updateBinding')" [disabled]="operationLoading === 'externalIdentityMutation'">Review update</button>
+                  <button mat-button type="button" (click)="reviewExternalBinding('disableBinding')" [disabled]="operationLoading === 'externalIdentityMutation'">Review disable</button>
+                </form>
+                }
+
+                @if (selectedItem.id === 'enrollment-provisioning') {
+	                <form class="admin-form review-form" aria-label="External enrollment policy form">
+	                  <h3>Enrollment policy lifecycle</h3>
+	                  <p>Policy create/update uses normalized evidence categories only. Raw claim mapping internals are not accepted.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Policy</mat-label>
+	                    <mat-select name="externalPolicyId" [(ngModel)]="externalPolicyId">
+	                      @for (policy of externalIdentityState.policies; track policy.policyId) {
+	                        <mat-option [value]="policy.policyId">
+	                          {{ safeExternalIdentityDisplay(policy.policyId) }} - {{ policy.mode }}, {{ safeExternalIdentityDisplay(policy.providerId) }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <details class="advanced-id-fallback">
+	                    <summary>New policy id</summary>
+	                    <mat-form-field appearance="outline"><mat-label>Policy id</mat-label><input matInput name="externalPolicyIdFallback" maxlength="64" [(ngModel)]="externalPolicyId"></mat-form-field>
+	                  </details>
+	                  <mat-form-field appearance="outline"><mat-label>Mode</mat-label><mat-select name="externalPolicyMode" [(ngModel)]="externalPolicyMode"><mat-option value="DISABLED">DISABLED</mat-option><mat-option value="PENDING_APPROVAL">PENDING_APPROVAL</mat-option><mat-option value="AUTO_CREATE_LOW">AUTO_CREATE_LOW</mat-option><mat-option value="AUTO_BIND_EXISTING_LOW">AUTO_BIND_EXISTING_LOW</mat-option></mat-select></mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Known provider</mat-label>
+	                    <mat-select name="externalPolicyProviderId" [(ngModel)]="externalPolicyProviderId">
+	                      @for (providerId of externalProviderIds(); track providerId) {
+	                        <mat-option [value]="providerId">{{ safeExternalIdentityDisplay(providerId) }}</mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <details class="advanced-id-fallback">
+	                    <summary>Advanced provider id fallback</summary>
+	                    <mat-form-field appearance="outline"><mat-label>Provider id</mat-label><input matInput name="externalPolicyProviderIdFallback" maxlength="64" [(ngModel)]="externalPolicyProviderId"></mat-form-field>
+	                  </details>
+                  <mat-form-field appearance="outline"><mat-label>Provider kind</mat-label><input matInput name="externalPolicyProviderKindId" maxlength="128" [(ngModel)]="externalPolicyProviderKindId"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Evidence kind</mat-label><input matInput name="externalPolicyEvidenceKindId" maxlength="128" [(ngModel)]="externalPolicyEvidenceKindId"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Evidence schema</mat-label><input matInput name="externalPolicyEvidenceSchemaId" maxlength="128" [(ngModel)]="externalPolicyEvidenceSchemaId"></mat-form-field>
+                  <button mat-flat-button type="button" (click)="reviewExternalPolicy('createPolicy')" [disabled]="operationLoading === 'externalIdentityMutation'">Review create</button>
+                  <button mat-button type="button" (click)="reviewExternalPolicy('updatePolicy')" [disabled]="operationLoading === 'externalIdentityMutation'">Review update</button>
+                  <button mat-button type="button" (click)="reviewExternalPolicy('disablePolicy')" [disabled]="operationLoading === 'externalIdentityMutation'">Review disable</button>
+                </form>
+
+	                <form class="admin-form review-form" aria-label="External enrollment decision form">
+	                  <h3>Pending enrollment decision</h3>
+	                  <p>Approvals require an explicit target subject id. Rejection and expiration remain non-disclosing.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Pending enrollment</mat-label>
+	                    <mat-select name="externalEnrollmentDecisionId" [(ngModel)]="externalEnrollmentDecisionId">
+	                      @for (enrollment of externalIdentityState.enrollments; track enrollment.enrollmentId) {
+	                        <mat-option [value]="enrollment.enrollmentId">
+	                          {{ safeExternalIdentityDisplay(enrollment.enrollmentId) }} - {{ enrollment.state }}, {{ safeExternalIdentityDisplay(enrollment.providerId) }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Target subject for approval</mat-label>
+	                    <mat-select name="externalEnrollmentDecisionSubjectId" [(ngModel)]="externalEnrollmentDecisionSubjectId">
+	                      @if (subjectsState.kind === 'ready') {
+	                        @for (subject of subjectsState.items; track subject.subjectId) {
+	                          <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                        }
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+                  <button mat-flat-button type="button" (click)="reviewExternalEnrollmentDecision('approveEnrollment')" [disabled]="operationLoading === 'externalIdentityMutation'">Review approve</button>
+                  <button mat-button type="button" (click)="reviewExternalEnrollmentDecision('rejectEnrollment')" [disabled]="operationLoading === 'externalIdentityMutation'">Review reject</button>
+                  <button mat-button type="button" (click)="reviewExternalEnrollmentDecision('expireEnrollment')" [disabled]="operationLoading === 'externalIdentityMutation'">Review expire</button>
+                </form>
+
+	                <form class="admin-form review-form" aria-label="External enrollment simulation form">
+	                  <h3>Bounded simulation</h3>
+	                  <p>Simulation uses normalized evidence metadata only. It does not send tokens, raw claims, or raw certificates.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Known provider</mat-label>
+	                    <mat-select name="externalSimulationProviderId" [(ngModel)]="externalSimulationProviderId">
+	                      @for (providerId of externalProviderIds(); track providerId) {
+	                        <mat-option [value]="providerId">{{ safeExternalIdentityDisplay(providerId) }}</mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <details class="advanced-id-fallback">
+	                    <summary>Advanced provider id fallback</summary>
+	                    <mat-form-field appearance="outline"><mat-label>Provider id</mat-label><input matInput name="externalSimulationProviderIdFallback" maxlength="64" [(ngModel)]="externalSimulationProviderId"></mat-form-field>
+	                  </details>
+                  <mat-form-field appearance="outline"><mat-label>Certificate fingerprint sha256</mat-label><input matInput name="externalSimulationCertificateFingerprint" maxlength="80" [(ngModel)]="externalSimulationCertificateFingerprint"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Evidence kind</mat-label><input matInput name="externalSimulationEvidenceKindId" maxlength="128" [(ngModel)]="externalSimulationEvidenceKindId"></mat-form-field>
+                  <mat-form-field appearance="outline"><mat-label>Evidence schema</mat-label><input matInput name="externalSimulationEvidenceSchemaId" maxlength="128" [(ngModel)]="externalSimulationEvidenceSchemaId"></mat-form-field>
+                  <button mat-flat-button type="button" (click)="reviewExternalEnrollmentSimulation()" [disabled]="operationLoading === 'externalIdentityMutation'">Review simulation</button>
+                </form>
+                }
+              </section>
+
+              @if (externalIdentityOperationReview) {
+                <section class="operation-result" aria-label="External identity operation review">
+                  <h3>Review external identity operation</h3>
+                  <p>Operation: {{ externalIdentityOperationReview.operation }}.</p>
+                  @if (externalIdentityOperationReview.mappingId) {
+                    <p>Mapping <span class="identifier" [title]="safeExternalIdentityDisplay(externalIdentityOperationReview.mappingId)">{{ safeExternalIdentityDisplay(externalIdentityOperationReview.mappingId) }}</span>.</p>
+                  }
+                  @if (externalIdentityOperationReview.subjectId) {
+                    <p>Subject <span class="identifier" [title]="safeExternalIdentityDisplay(externalIdentityOperationReview.subjectId)">{{ safeExternalIdentityDisplay(externalIdentityOperationReview.subjectId) }}</span>.</p>
+                  }
+                  @if (externalIdentityOperationReview.providerId) {
+                    <p>Provider {{ safeExternalIdentityDisplay(externalIdentityOperationReview.providerId) }}; evidence {{ safeExternalIdentityDisplay(externalIdentityOperationReview.evidenceKindId || 'not provided') }}.</p>
+                  }
+                  @if (externalIdentityOperationReview.policyId) {
+                    <p>Policy <span class="identifier" [title]="safeExternalIdentityDisplay(externalIdentityOperationReview.policyId)">{{ safeExternalIdentityDisplay(externalIdentityOperationReview.policyId) }}</span>; mode {{ externalIdentityOperationReview.mode || 'not provided' }}.</p>
+                  }
+                  @if (externalIdentityOperationReview.enrollmentId) {
+                    <p>Enrollment <span class="identifier" [title]="safeExternalIdentityDisplay(externalIdentityOperationReview.enrollmentId)">{{ safeExternalIdentityDisplay(externalIdentityOperationReview.enrollmentId) }}</span>.</p>
+                  }
+                  <p>Confirming sends only bounded DTO fields. OIDC/SAML protocol handling and provider buttons are not part of this panel.</p>
+                  <div class="index-actions">
+                    <button mat-button type="button" (click)="cancelExternalIdentityReview()" [disabled]="operationLoading === 'externalIdentityMutation'">Back</button>
+                    <button mat-flat-button type="button" (click)="confirmExternalIdentityOperation()" [disabled]="operationLoading === 'externalIdentityMutation'">
+                      @if (operationLoading === 'externalIdentityMutation') {
+                        Confirming
+                      } @else {
+                        Confirm external identity operation
+                      }
+                    </button>
+                  </div>
+                </section>
+              }
+
+              @if (selectedItem.id === 'enrollment-provisioning' && externalIdentityState.simulation) {
+                <section class="operation-result" aria-label="External enrollment simulation result">
+                  <h3>Simulation result</h3>
+                  <p>Decision {{ externalIdentityState.simulation.decision }}; reason {{ safeExternalIdentityDisplay(externalIdentityState.simulation.reason) }}.</p>
+                  @if (externalIdentityState.simulation.policyId) {
+                    <p>Matched policy <span class="identifier" [title]="safeExternalIdentityDisplay(externalIdentityState.simulation.policyId)">{{ safeExternalIdentityDisplay(externalIdentityState.simulation.policyId) }}</span>.</p>
+                  }
+                  @if (externalIdentityState.simulation.targetSubjectId) {
+                    <p>Target subject <span class="identifier" [title]="safeExternalIdentityDisplay(externalIdentityState.simulation.targetSubjectId)">{{ safeExternalIdentityDisplay(externalIdentityState.simulation.targetSubjectId) }}</span>.</p>
+                  }
+                </section>
+              }
+            }
+          </section>
+          } @else if (keyAdministrationSelected()) {
+          <section class="key-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Key administration</p>
+                <h2 id="admin-content-title">Key providers and inventory</h2>
+                <p>
+                  Provider capabilities and key inventories are loaded from committed safe routes.
+                  Backend authorization remains authoritative.
+                </p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshKeyList()"
+                [disabled]="operationLoading === 'keyRefresh'">
+                @if (operationLoading === 'keyRefresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            @if (keyState.kind === 'idle') {
+              <section class="access-state" role="status">
+                <h3>Key administration is ready to refresh.</h3>
+                <p>Use Refresh to load provider capabilities and safe key inventories.</p>
+              </section>
+            } @else if (keyState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>Loading key administration</h3>
+                <p>Provider and key inventories are being refreshed.</p>
+              </section>
+            } @else if (keyState.kind === 'unavailable') {
+              <section class="access-state" role="status">
+                <h3>Key administration is unavailable.</h3>
+                <p>{{ keyState.message }}</p>
+                @if (keyState.reference) {
+                  <p>{{ keyState.reference }}</p>
+                }
+              </section>
+            } @else if (keyState.kind === 'ready') {
+              <section class="admin-table-list" aria-label="Key provider capabilities">
+                <h3>Providers</h3>
+                @if (keyState.providers.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>No key providers</h3>
+                    <p>No provider capability summaries are visible to the current session.</p>
+                  </section>
+                } @else {
+                  @for (provider of keyState.providers; track provider.providerKind) {
+                    <article class="admin-record">
+                      <h3>
+                        <span class="identifier" [title]="safeKeyDisplay(provider.providerKind)">{{ safeKeyDisplay(provider.providerKind) }}</span>
+                      </h3>
+                      <p>
+                        Reference scheme:
+                        <span class="identifier" [title]="safeKeyDisplay(provider.referenceScheme)">{{ safeKeyDisplay(provider.referenceScheme) }}</span>.
+                        Discovery: {{ provider.discoveryStatus }}. Configured: {{ provider.configured }}.
+                      </p>
+                      <p>
+                        Generate {{ provider.generateSupported }}; monitored import {{ provider.importSupported }};
+                        disable {{ provider.disableSupported }}; delete {{ provider.deleteSupported }};
+                        metadata {{ provider.metadataSupported }}.
+                      </p>
+                      <button mat-button type="button" (click)="selectKeyProvider(provider.providerKind)">
+                        @if (keyProviderSelected(provider.providerKind)) {
+                          Hide
+                        } @else {
+                          View
+                        }
+                      </button>
+                    </article>
+                  }
+                }
+              </section>
+
+              @let selectedProvider = selectedKeyProvider();
+              @if (selectedProvider) {
+                <section class="operation-result" aria-label="Selected key provider">
+                  <h3>Selected provider</h3>
+                  <p>
+                    Provider
+                    <span class="identifier" [title]="safeKeyDisplay(selectedProvider.providerKind)">{{ safeKeyDisplay(selectedProvider.providerKind) }}</span>
+                    uses reference scheme
+                    <span class="identifier" [title]="safeKeyDisplay(selectedProvider.referenceScheme)">{{ safeKeyDisplay(selectedProvider.referenceScheme) }}</span>.
+                  </p>
+                  <p>
+                    Capability flags are safe route-level operation hints only. Provider paths,
+                    keyring details, provider confidential material, and custody internals are not shown.
+                  </p>
+                </section>
+              }
+
+              <section class="active-requests-panel" aria-label="Administrator key inventory">
+                <div class="section-heading">
+                  <div>
+                    <h3>Administrator-safe key inventory</h3>
+                    <p>Only key-reference summaries returned by the backend are shown.</p>
+                  </div>
+                </div>
+                @if (keyState.adminKeys.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>No administrator-visible keys</h3>
+                    <p>No administrator-safe key summaries are visible in the current snapshot.</p>
+                  </section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Key reference</th>
+                          <th scope="col">Owner</th>
+                          <th scope="col">Provider</th>
+                          <th scope="col">Algorithm</th>
+                          <th scope="col">State</th>
+                          <th scope="col">Usage</th>
+                          <th scope="col">Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (key of keyState.adminKeys; track key.keyReferenceId) {
+                          <tr>
+                            <td><span class="identifier" [title]="safeKeyDisplay(key.keyReferenceId)">{{ safeKeyDisplay(key.keyReferenceId) }}</span></td>
+                            <td>
+                              @if (key.ownerSubjectId) {
+                                <span class="identifier" [title]="safeKeyDisplay(key.ownerSubjectId)">{{ safeKeyDisplay(key.ownerSubjectId) }}</span>
+                              } @else {
+                                Unassigned
+                              }
+                            </td>
+                            <td>{{ safeKeyDisplay(key.providerKind) }}</td>
+                            <td>{{ safeKeyDisplay(key.algorithmId) }}</td>
+                            <td>{{ safeKeyDisplay(key.state) }}</td>
+                            <td>{{ key.usageReferences.length }}</td>
+                            <td>
+                              <button mat-button type="button" (click)="selectKey(key.keyReferenceId)">
+                                @if (keySelected(key.keyReferenceId)) {
+                                  Hide
+                                } @else {
+                                  View
+                                }
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              <section class="active-requests-panel" aria-label="Caller-owned key inventory">
+                <div class="section-heading">
+                  <div>
+                    <h3>Caller-owned keys</h3>
+                    <p>Own-key retirement routes are distinct from administrator provider deletion.</p>
+                  </div>
+                </div>
+                @if (keyState.ownKeys.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>No caller-owned keys</h3>
+                    <p>No caller-owned key summaries are visible in the current snapshot.</p>
+                  </section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Key reference</th>
+                          <th scope="col">Provider</th>
+                          <th scope="col">Algorithm</th>
+                          <th scope="col">State</th>
+                          <th scope="col">Usage</th>
+                          <th scope="col">Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (key of keyState.ownKeys; track key.keyReferenceId) {
+                          <tr>
+                            <td><span class="identifier" [title]="safeKeyDisplay(key.keyReferenceId)">{{ safeKeyDisplay(key.keyReferenceId) }}</span></td>
+                            <td>{{ safeKeyDisplay(key.providerKind) }}</td>
+                            <td>{{ safeKeyDisplay(key.algorithmId) }}</td>
+                            <td>{{ safeKeyDisplay(key.state) }}</td>
+                            <td>{{ key.usageReferences.length }}</td>
+                            <td>
+                              <button mat-button type="button" (click)="selectKey(key.keyReferenceId)">
+                                @if (keySelected(key.keyReferenceId)) {
+                                  Hide
+                                } @else {
+                                  View
+                                }
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </section>
+
+              @let selectedKeySummary = selectedKey();
+              @if (selectedKeySummary) {
+                <section class="request-details" aria-label="Selected key summary">
+                  <h3>Selected key summary</h3>
+                  <p>
+                    Key
+                    <span class="identifier" [title]="safeKeyDisplay(selectedKeySummary.keyReferenceId)">{{ safeKeyDisplay(selectedKeySummary.keyReferenceId) }}</span>
+                    is {{ safeKeyDisplay(selectedKeySummary.state) }}.
+                  </p>
+                  <p>
+                    Provider {{ safeKeyDisplay(selectedKeySummary.providerKind) }};
+                    algorithm {{ safeKeyDisplay(selectedKeySummary.algorithmId) }}.
+                  </p>
+                  @if (selectedKeySummary.ownerSubjectId) {
+                    <p>
+                      Owner:
+                      <span class="identifier" [title]="safeKeyDisplay(selectedKeySummary.ownerSubjectId)">{{ safeKeyDisplay(selectedKeySummary.ownerSubjectId) }}</span>.
+                    </p>
+                  } @else {
+                    <p>This key summary is currently unassigned according to the returned safe fields.</p>
+                  }
+                  @if (selectedKeySummary.usageReferences.length > 0) {
+                    <p>Usage references: {{ safeKeyDisplayList(selectedKeySummary.usageReferences) }}.</p>
+                  } @else {
+                    <p>No usage references were returned in this summary.</p>
+                  }
+                  <p>Raw key material, source payloads, fingerprints, provider custody paths, and provider metadata are not shown.</p>
+                </section>
+              }
+
+              <section class="policy-form-grid" aria-label="Key lifecycle operations">
+	                <form class="admin-form review-form" aria-label="Provider key generation form">
+	                  <h3>Generate provider-backed key</h3>
+	                  <p>Generation assigns a provider-owned key reference to one subject. No raw key material is displayed.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Owner subject</mat-label>
+	                    <mat-select name="keyGenerateOwnerSubjectId" [(ngModel)]="keyGenerateOwnerSubjectId">
+	                      @if (subjectsState.kind === 'ready') {
+	                        @for (subject of subjectsState.items; track subject.subjectId) {
+	                          <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                        }
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline"><mat-label>Key reference id</mat-label><input matInput name="keyGenerateReferenceId" maxlength="64" [(ngModel)]="keyGenerateReferenceId"></mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Provider kind</mat-label>
+	                    <mat-select name="keyGenerateProviderKind" [(ngModel)]="keyGenerateProviderKind">
+	                      @for (provider of keyState.providers; track provider.providerKind) {
+	                        <mat-option [value]="provider.providerKind">
+	                          {{ safeKeyDisplay(provider.providerKind) }} - {{ provider.discoveryStatus }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline"><mat-label>Algorithm id</mat-label><input matInput name="keyGenerateAlgorithmId" maxlength="64" [(ngModel)]="keyGenerateAlgorithmId"></mat-form-field>
+	                  <button mat-flat-button type="button" (click)="reviewKeyGeneration()" [disabled]="operationLoading === 'keyMutation'">Review generation</button>
+	                </form>
+
+                <form class="admin-form review-form" aria-label="Monitored key import form">
+	                  <h3>Import monitored key file</h3>
+	                  <p>Import uses a filename-only value from the configured monitored import directory; browser file upload and server paths are not accepted.</p>
+	                  <mat-form-field appearance="outline"><mat-label>Filename</mat-label><input matInput name="keyImportFilename" maxlength="128" [(ngModel)]="keyImportFilename"></mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Owner subject</mat-label>
+	                    <mat-select name="keyImportOwnerSubjectId" [(ngModel)]="keyImportOwnerSubjectId">
+	                      @if (subjectsState.kind === 'ready') {
+	                        @for (subject of subjectsState.items; track subject.subjectId) {
+	                          <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                        }
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline"><mat-label>Key reference id</mat-label><input matInput name="keyImportReferenceId" maxlength="64" [(ngModel)]="keyImportReferenceId"></mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Provider kind</mat-label>
+	                    <mat-select name="keyImportProviderKind" [(ngModel)]="keyImportProviderKind">
+	                      @for (provider of keyState.providers; track provider.providerKind) {
+	                        <mat-option [value]="provider.providerKind">
+	                          {{ safeKeyDisplay(provider.providerKind) }} - {{ provider.discoveryStatus }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline"><mat-label>Algorithm id</mat-label><input matInput name="keyImportAlgorithmId" maxlength="64" [(ngModel)]="keyImportAlgorithmId"></mat-form-field>
+	                  <button mat-flat-button type="button" (click)="reviewKeyImport()" [disabled]="operationLoading === 'keyMutation'">Review import</button>
+	                </form>
+
+	                <form class="admin-form review-form" aria-label="Key assignment form">
+	                  <h3>Assign unowned key</h3>
+	                  <p>Assignment targets a returned key reference id and a bounded subject id. Errors remain generic.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Unassigned key</mat-label>
+	                    <mat-select name="keyAssignReferenceId" [(ngModel)]="keyAssignReferenceId">
+	                      @for (key of keyState.adminKeys; track key.keyReferenceId) {
+	                        <mat-option [value]="key.keyReferenceId" [disabled]="!!key.ownerSubjectId">
+	                          {{ keyOptionLabel(key) }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Owner subject</mat-label>
+	                    <mat-select name="keyAssignOwnerSubjectId" [(ngModel)]="keyAssignOwnerSubjectId">
+	                      @if (subjectsState.kind === 'ready') {
+	                        @for (subject of subjectsState.items; track subject.subjectId) {
+	                          <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                        }
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+	                  <button mat-flat-button type="button" (click)="reviewKeyAssignment()" [disabled]="operationLoading === 'keyMutation'">Review assignment</button>
+	                </form>
+
+	                <form class="admin-form review-form" aria-label="Own-key retirement form">
+	                  <h3>Retire caller-owned key</h3>
+	                  <p>Own-key disable and delete are separate from administrator provider deletion and require review.</p>
+	                  <mat-form-field appearance="outline">
+	                    <mat-label>Caller-owned key</mat-label>
+	                    <mat-select name="keyOwnReferenceId" [(ngModel)]="keyOwnReferenceId">
+	                      @for (key of keyState.ownKeys; track key.keyReferenceId) {
+	                        <mat-option [value]="key.keyReferenceId">
+	                          {{ keyOptionLabel(key) }}
+	                        </mat-option>
+	                      }
+	                    </mat-select>
+	                  </mat-form-field>
+                  <button mat-button type="button" (click)="reviewOwnKeyRetirement('disableOwn')" [disabled]="operationLoading === 'keyMutation'">Review disable</button>
+                  <button mat-button type="button" (click)="reviewOwnKeyRetirement('deleteOwn')" [disabled]="operationLoading === 'keyMutation'">Review delete</button>
+                </form>
+              </section>
+
+              @if (keyOperationReview) {
+                <section class="operation-result" aria-label="Key operation review">
+                  <h3>Review key operation</h3>
+                  <p>Operation: {{ keyOperationReview.operation }}.</p>
+                  <p>
+                    Key:
+                    <span class="identifier" [title]="safeKeyDisplay(keyOperationReview.keyReferenceId)">{{ safeKeyDisplay(keyOperationReview.keyReferenceId) }}</span>.
+                  </p>
+                  @if (keyOperationReview.ownerSubjectId) {
+                    <p>
+                      Owner:
+                      <span class="identifier" [title]="safeKeyDisplay(keyOperationReview.ownerSubjectId)">{{ safeKeyDisplay(keyOperationReview.ownerSubjectId) }}</span>.
+                    </p>
+                  }
+                  @if (keyOperationReview.providerKind) {
+                    <p>Provider: {{ safeKeyDisplay(keyOperationReview.providerKind) }}. Algorithm: {{ safeKeyDisplay(keyOperationReview.algorithmId || '') }}.</p>
+                  }
+                  @if (keyOperationReview.filename) {
+                    <p>
+                      Monitored import filename:
+                      <span class="identifier" [title]="safeKeyDisplay(keyOperationReview.filename)">{{ safeKeyDisplay(keyOperationReview.filename) }}</span>.
+                    </p>
+                  }
+                  <p>
+                    Confirming sends only bounded route DTO fields. It does not display raw key
+                    material, API keys, provider custody paths, or hidden resource details.
+                  </p>
+                  <div class="index-actions">
+                    <button mat-button type="button" (click)="cancelKeyOperationReview()" [disabled]="operationLoading === 'keyMutation'">Back</button>
+                    <button mat-flat-button type="button" (click)="confirmKeyOperation()" [disabled]="operationLoading === 'keyMutation'">
+                      @if (operationLoading === 'keyMutation') {
+                        Confirming
+                      } @else {
+                        Confirm key operation
+                      }
+                    </button>
+                  </div>
+                </section>
+              }
+
+              <section class="access-state" role="status">
+                <h3>API-key lifecycle and API-key browser login are not implemented in this slice.</h3>
+                <p>
+                  This panel covers provider and key-reference administration only. API-key bearer credential
+                  issuance, rotation, revocation, custody workflow, and browser login remain
+                  separate deferred work.
+                </p>
+              </section>
+            }
+          </section>
+          } @else if (auditAdministrationSelected()) {
+          <section class="audit-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Audit administration</p>
+                <h2 id="admin-content-title">Audit summaries</h2>
+                <p>
+                  Bounded redacted audit summaries are loaded from the committed audit-read route.
+                  Backend authorization remains authoritative.
+                </p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshAuditList()"
+                [disabled]="operationLoading === 'auditRefresh'">
+                @if (operationLoading === 'auditRefresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            <form class="admin-form review-form" aria-label="Audit summary filter form">
+              <h3>Summary window</h3>
+              <p>
+                Page 1 shows the newest redacted audit summaries. Larger page numbers move to older
+                summaries; raw audit export is not implemented in this UI slice.
+              </p>
+              <mat-form-field appearance="outline">
+                <mat-label>Page size</mat-label>
+                <mat-select
+                  name="auditLimit"
+                  [ngModel]="auditLimit"
+                  (ngModelChange)="updateAuditLimit($event)">
+                  <mat-option [value]="10">10</mat-option>
+                  <mat-option [value]="20">20</mat-option>
+                  <mat-option [value]="50">50</mat-option>
+                  <mat-option [value]="100">100</mat-option>
+                </mat-select>
+              </mat-form-field>
+            </form>
+
+            @if (auditState.kind === 'idle') {
+              <section class="access-state" role="status">
+                <h3>Audit summaries are ready to refresh.</h3>
+                <p>Use Refresh to load a bounded redacted audit summary window.</p>
+              </section>
+            } @else if (auditState.kind === 'loading') {
+              <section class="access-state" aria-live="polite">
+                <h3>Loading audit summaries</h3>
+                <p>Audit summaries are being refreshed.</p>
+              </section>
+            } @else if (auditState.kind === 'unavailable') {
+              <section class="access-state" role="status">
+                <h3>Audit administration is unavailable.</h3>
+                <p>{{ auditState.message }}</p>
+                @if (auditState.reference) {
+                  <p>{{ auditState.reference }}</p>
+                }
+              </section>
+            } @else if (auditState.kind === 'ready') {
+              <section class="operations-summary-grid" aria-label="Audit summary status">
+                <article class="operations-card">
+                  <h3>Chain verification</h3>
+                  <p>Status: {{ auditState.chainValid ? 'valid' : 'not valid' }}.</p>
+                  <p>Diagnostic: {{ safeAuditDisplay(auditState.chainDiagnostic) }}.</p>
+                </article>
+                <article class="operations-card">
+                  <h3>Returned summaries</h3>
+                  <p>Events on this page: {{ auditState.eventCount }}.</p>
+                  <p>Total verified events: {{ auditState.totalEventCount }}.</p>
+                  <p>Page size: {{ auditState.limit }}.</p>
+                </article>
+              </section>
+
+              <section class="active-requests-panel" aria-label="Audit event summaries">
+                <div class="section-heading">
+                  <div>
+                    <h3>Audit events</h3>
+                    <p>
+                      Only redacted summary fields returned by the backend are shown. Current page:
+                      {{ auditState.offset / auditState.limit + 1 }}.
+                    </p>
+                  </div>
+                  <div class="button-row">
+                    <button
+                      mat-button
+                      type="button"
+                      (click)="newerAuditPage()"
+                      [disabled]="!auditState.hasNewer || operationLoading === 'auditRefresh'">
+                      Newer
+                    </button>
+                    <button
+                      mat-button
+                      type="button"
+                      (click)="olderAuditPage()"
+                      [disabled]="!auditState.hasOlder || operationLoading === 'auditRefresh'">
+                      Older
+                    </button>
+                  </div>
+                </div>
+                @if (auditState.events.length === 0) {
+                  <section class="access-state" role="status">
+                    <h3>No audit summaries</h3>
+                    <p>No audit summaries were returned for the current bounded window.</p>
+                  </section>
+                } @else {
+                  <div class="admin-data-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th scope="col">Time</th>
+                          <th scope="col">Event</th>
+                          <th scope="col">Outcome</th>
+                          <th scope="col">Reason</th>
+                          <th scope="col">Request</th>
+                          <th scope="col">Correlation</th>
+                          <th scope="col">Actor</th>
+                          <th scope="col">Details</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (event of auditState.events; track event.eventTime + event.requestId + event.correlationId + event.eventType) {
+                          <tr>
+                            <td>{{ safeAuditDisplay(event.eventTime) }}</td>
+                            <td>{{ safeAuditDisplay(event.eventType) }}</td>
+                            <td>{{ safeAuditDisplay(event.outcome) }}</td>
+                            <td>{{ safeAuditDisplay(event.reasonCode) }}</td>
+                            <td><span class="identifier" [title]="safeAuditDisplay(event.requestId)">{{ safeAuditDisplay(event.requestId) }}</span></td>
+                            <td><span class="identifier" [title]="safeAuditDisplay(event.correlationId)">{{ safeAuditDisplay(event.correlationId) }}</span></td>
+                            <td><span class="identifier" [title]="safeAuditDisplay(event.actor)">{{ safeAuditDisplay(event.actor) }}</span></td>
+                            <td>
+                              <button
+                                mat-button
+                                type="button"
+                                (click)="selectAuditEvent(event)">
+                                @if (auditEventSelected(event)) {
+                                  Hide
+                                } @else {
+                                  View
+                                }
+                              </button>
+                            </td>
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                  @let selectedAudit = selectedAuditEvent();
+                  @if (selectedAudit) {
+                    <article class="request-details" aria-label="Selected audit summary">
+                      <h3>Selected audit summary</h3>
+                      <p>
+                        Event {{ safeAuditDisplay(selectedAudit.eventType) }} completed with
+                        outcome {{ safeAuditDisplay(selectedAudit.outcome) }}.
+                      </p>
+                      <p>
+                        Request:
+                        <span class="identifier" [title]="safeAuditDisplay(selectedAudit.requestId)">{{ safeAuditDisplay(selectedAudit.requestId) }}</span>.
+                        Correlation:
+                        <span class="identifier" [title]="safeAuditDisplay(selectedAudit.correlationId)">{{ safeAuditDisplay(selectedAudit.correlationId) }}</span>.
+                      </p>
+                      <p>
+                        Actor:
+                        <span class="identifier" [title]="safeAuditDisplay(selectedAudit.actor)">{{ safeAuditDisplay(selectedAudit.actor) }}</span>.
+                        Reason: {{ safeAuditDisplay(selectedAudit.reasonCode) }}.
+                      </p>
+                      <p>Redaction profile: {{ safeAuditDisplay(selectedAudit.redactionProfile) }}.</p>
+                      <p>Raw audit payloads, JSONL records, exports, and filesystem chain state are not shown.</p>
+                    </article>
+                  }
+                }
+              </section>
+            }
+          </section>
+          } @else if (subjectsSelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Security administration</p>
+                <h2 id="admin-content-title">Subjects</h2>
+                <p>
+                  Manage safe local subject metadata returned by the committed security routes.
+                  Backend authorization remains authoritative.
+                </p>
+              </div>
+              <button mat-button type="button" (click)="refreshSubjectList()">Refresh</button>
+            </div>
+
+            @if (operationNotice) {
+              <p class="operation-notice" [class.operation-error]="operationNotice.kind === 'error'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+
+            <form class="admin-form" aria-label="Create subject form" (ngSubmit)="createSubject()">
+              <h3>Create subject</h3>
+              <mat-form-field appearance="outline">
+                <mat-label>Subject id</mat-label>
+                <input matInput name="createSubjectId" maxlength="64" [(ngModel)]="createSubjectId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Display name</mat-label>
+                <input matInput name="createSubjectDisplayName" maxlength="256" [(ngModel)]="createSubjectDisplayName">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Security domain</mat-label>
+                <input matInput name="createSubjectSecurityDomainId" maxlength="64" [(ngModel)]="createSubjectSecurityDomainId">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Max clearance label</mat-label>
+                <input matInput name="createSubjectMaxClearanceLabel" maxlength="128" [(ngModel)]="createSubjectMaxClearanceLabel">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Max clearance rank</mat-label>
+                <input matInput name="createSubjectMaxClearanceRank" type="number" min="0" [(ngModel)]="createSubjectMaxClearanceRank">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Compartments</mat-label>
+                <input matInput name="createSubjectCompartments" maxlength="512" [(ngModel)]="createSubjectCompartments">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Integrity label</mat-label>
+                <input matInput name="createSubjectIntegrityLabel" maxlength="128" [(ngModel)]="createSubjectIntegrityLabel">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Integrity rank</mat-label>
+                <input matInput name="createSubjectIntegrityRank" type="number" min="0" [(ngModel)]="createSubjectIntegrityRank">
+              </mat-form-field>
+              <button mat-flat-button type="submit">Create subject</button>
+            </form>
+
+            <form class="admin-form review-form" aria-label="Subject security update form" (ngSubmit)="updateSubjectSecurity()">
+              <h3>Review subject security update</h3>
+              <p>
+                Target <code class="identifier" [title]="subjectSecuritySubjectId">{{ subjectSecuritySubjectId || 'subject id' }}</code>,
+                clearance {{ subjectSecurityMaxClearanceLabel || 'label' }} rank {{ subjectSecurityMaxClearanceRank }},
+                integrity {{ subjectSecurityIntegrityLabel || 'label' }} rank {{ subjectSecurityIntegrityRank }}.
+              </p>
+              <mat-form-field appearance="outline">
+                <mat-label>Subject</mat-label>
+                <mat-select name="subjectSecuritySubjectId" [(ngModel)]="subjectSecuritySubjectId">
+                  @if (subjectsState.kind === 'ready') {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subject.displayName || subject.subjectId }} - {{ subject.subjectId }}
+                      </mat-option>
+                    }
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Max clearance label</mat-label>
+                <input matInput name="subjectSecurityMaxClearanceLabel" maxlength="128" [(ngModel)]="subjectSecurityMaxClearanceLabel">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Max clearance rank</mat-label>
+                <input matInput name="subjectSecurityMaxClearanceRank" type="number" min="0" [(ngModel)]="subjectSecurityMaxClearanceRank">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Compartments</mat-label>
+                <input matInput name="subjectSecurityCompartments" maxlength="512" [(ngModel)]="subjectSecurityCompartments">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Integrity label</mat-label>
+                <input matInput name="subjectSecurityIntegrityLabel" maxlength="128" [(ngModel)]="subjectSecurityIntegrityLabel">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Integrity rank</mat-label>
+                <input matInput name="subjectSecurityIntegrityRank" type="number" min="0" [(ngModel)]="subjectSecurityIntegrityRank">
+              </mat-form-field>
+              <button mat-button type="submit">Apply reviewed subject security update</button>
+            </form>
+
+            @if (subjectsState.kind === 'loading') {
+              <section class="access-state"><h3>Loading subjects</h3></section>
+            } @else if (subjectsState.kind === 'unavailable') {
+              <section class="access-state"><h3>Subjects unavailable</h3><p>{{ subjectsState.message }}</p></section>
+            } @else if (subjectsState.kind === 'ready') {
+              @if (subjectsState.items.length === 0) {
+                <section class="access-state"><h3>No visible subjects</h3><p>No subject inventory is visible to the current session.</p></section>
+              } @else {
+                <section class="admin-data-table" aria-label="Subject inventory">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Security domain</th>
+                        <th scope="col">Clearance</th>
+                        <th scope="col">Integrity</th>
+                        <th scope="col">Roles</th>
+                        <th scope="col">Groups</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (subject of subjectsState.items; track subject.subjectId) {
+                        <tr>
+                          <td>
+                            <code class="identifier" [title]="subject.subjectId">{{ subject.subjectId }}</code>
+                            <p>{{ subject.displayName }}</p>
+                          </td>
+                          <td>{{ subject.enabled ? 'enabled' : 'disabled' }}</td>
+                          <td>{{ subject.securityDomainId }}</td>
+                          <td>{{ subject.maxClearanceLabel }} / {{ subject.maxClearanceRank }}</td>
+                          <td>{{ subject.integrityLabel }} / {{ subject.integrityRank }}</td>
+                          <td>{{ subject.roleIds.join(', ') || 'none' }}</td>
+                          <td>{{ subject.groupIds.join(', ') || 'none' }}</td>
+                          <td class="table-actions">
+	                            <label class="inline-control">
+	                              <input
+	                                type="checkbox"
+	                                [ngModel]="subjectDisableConfirmed(subject.subjectId)"
+	                                [ngModelOptions]="{ standalone: true }"
+	                                (ngModelChange)="setSubjectDisableConfirmation(subject.subjectId, $event ? subject.subjectId : '')">
+	                              Confirm selected subject
+	                            </label>
+                            <button mat-button type="button" [disabled]="!subjectDisableConfirmed(subject.subjectId)" (click)="disableSubject(subject.subjectId)">Disable</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </section>
+              }
+            }
+          </section>
+          } @else if (groupsSelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Security administration</p>
+                <h2 id="admin-content-title">Groups</h2>
+                <p>Manage bounded group inventory and direct subject membership identifiers.</p>
+              </div>
+              <button mat-button type="button" (click)="refreshGroupList()">Refresh</button>
+            </div>
+            @if (operationNotice) {
+              <p class="operation-notice" [class.operation-error]="operationNotice.kind === 'error'">{{ operationNotice.message }}</p>
+            }
+            <form class="admin-form" aria-label="Create group form" (ngSubmit)="createGroup()">
+              <h3>Create group</h3>
+              <mat-form-field appearance="outline"><mat-label>Group id</mat-label><input matInput name="createGroupId" maxlength="64" [(ngModel)]="createGroupId"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Display name</mat-label><input matInput name="createGroupDisplayName" maxlength="256" [(ngModel)]="createGroupDisplayName"></mat-form-field>
+              <button mat-flat-button type="submit">Create group</button>
+            </form>
+            <form class="admin-form review-form" aria-label="Group membership form">
+              <h3>Review membership change</h3>
+              <p>Group <code class="identifier" [title]="groupMembershipGroupId">{{ groupMembershipGroupId || 'group id' }}</code>; subject <code class="identifier" [title]="groupMembershipSubjectId">{{ groupMembershipSubjectId || 'subject id' }}</code>.</p>
+              <mat-form-field appearance="outline">
+                <mat-label>Group</mat-label>
+                <mat-select name="groupMembershipGroupId" [(ngModel)]="groupMembershipGroupId">
+                  @if (groupsState.kind === 'ready') {
+                    @for (group of groupsState.items; track group.groupId) {
+                      <mat-option [value]="group.groupId">
+                        {{ group.displayName || group.groupId }} - {{ group.groupId }}
+                      </mat-option>
+                    }
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Subject</mat-label>
+                <mat-select name="groupMembershipSubjectId" [(ngModel)]="groupMembershipSubjectId">
+                  @if (subjectsState.kind === 'ready') {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subject.displayName || subject.subjectId }} - {{ subject.subjectId }}
+                      </mat-option>
+                    }
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-button type="button" (click)="addSubjectToGroup()">Add subject</button>
+              <button mat-button type="button" (click)="removeSubjectFromGroup()">Remove subject</button>
+            </form>
+            @if (groupsState.kind === 'loading') {
+              <section class="access-state"><h3>Loading groups</h3></section>
+            } @else if (groupsState.kind === 'unavailable') {
+              <section class="access-state"><h3>Groups unavailable</h3><p>{{ groupsState.message }}</p></section>
+            } @else if (groupsState.kind === 'ready') {
+              @if (groupsState.items.length === 0) {
+                <section class="access-state"><h3>No visible groups</h3></section>
+              } @else {
+                <section class="admin-data-table" aria-label="Group inventory">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Group</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Members</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (group of groupsState.items; track group.groupId) {
+                        <tr>
+                          <td>
+                            <code class="identifier" [title]="group.groupId">{{ group.groupId }}</code>
+                            <p>{{ group.displayName }}</p>
+                          </td>
+                          <td>{{ group.enabled ? 'enabled' : 'disabled' }}</td>
+                          <td>{{ group.memberSubjectIds.join(', ') || 'none' }}</td>
+                          <td class="table-actions">
+	                            <label class="inline-control">
+	                              <input
+	                                type="checkbox"
+	                                [ngModel]="groupDisableConfirmed(group.groupId)"
+	                                [ngModelOptions]="{ standalone: true }"
+	                                (ngModelChange)="setGroupDisableConfirmation(group.groupId, $event ? group.groupId : '')">
+	                              Confirm selected group
+	                            </label>
+                            <button mat-button type="button" [disabled]="!groupDisableConfirmed(group.groupId)" (click)="disableGroup(group.groupId)">Disable</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </section>
+              }
+            }
+          </section>
+          } @else if (rolesPermissionsSelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Security administration</p>
+                <h2 id="admin-content-title">Roles and permissions</h2>
+                <p>Review role state, the read-only permission catalog, and reviewed role mutations.</p>
+              </div>
+              <button mat-button type="button" (click)="refreshRoleList()">Refresh</button>
+            </div>
+            @if (operationNotice) {
+              <p class="operation-notice" [class.operation-error]="operationNotice.kind === 'error'">{{ operationNotice.message }}</p>
+            }
+            <form class="admin-form" aria-label="Create role form" (ngSubmit)="createRole()">
+              <h3>Create role</h3>
+              <mat-form-field appearance="outline"><mat-label>Role id</mat-label><input matInput name="createRoleId" maxlength="64" [(ngModel)]="createRoleId"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Permissions</mat-label><input matInput name="createRolePermissions" maxlength="1024" [(ngModel)]="createRolePermissions"></mat-form-field>
+              <button mat-flat-button type="submit">Create role</button>
+            </form>
+            <form class="admin-form review-form" aria-label="Role permission replacement form" (ngSubmit)="updateRolePermissions()">
+              <h3>Review permission replacement</h3>
+              <p>Role <code class="identifier" [title]="rolePermissionsRoleId">{{ rolePermissionsRoleId || 'role id' }}</code>; permissions {{ rolePermissionsValue || 'none' }}.</p>
+	              <mat-form-field appearance="outline">
+	                <mat-label>Role</mat-label>
+	                <mat-select name="rolePermissionsRoleId" [(ngModel)]="rolePermissionsRoleId">
+	                  @if (rolesState.kind === 'ready') {
+	                    @for (role of rolesState.items; track role.roleId) {
+	                      <mat-option [value]="role.roleId">{{ roleOptionLabel(role) }}</mat-option>
+	                    }
+	                  }
+	                </mat-select>
+	              </mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Replacement permissions</mat-label><input matInput name="rolePermissionsValue" maxlength="1024" [(ngModel)]="rolePermissionsValue"></mat-form-field>
+              <button mat-button type="submit">Replace reviewed permissions</button>
+            </form>
+            <form class="admin-form review-form" aria-label="Role assignment form">
+              <h3>Review role assignment</h3>
+              <p>Subject <code class="identifier" [title]="roleAssignmentSubjectId">{{ roleAssignmentSubjectId || 'subject id' }}</code>; role <code class="identifier" [title]="roleAssignmentRoleId">{{ roleAssignmentRoleId || 'role id' }}</code>.</p>
+              <mat-form-field appearance="outline">
+                <mat-label>Subject</mat-label>
+                <mat-select name="roleAssignmentSubjectId" [(ngModel)]="roleAssignmentSubjectId">
+                  @if (subjectsState.kind === 'ready') {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subject.displayName || subject.subjectId }} - {{ subject.subjectId }}
+                      </mat-option>
+                    }
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Role</mat-label>
+                <mat-select name="roleAssignmentRoleId" [(ngModel)]="roleAssignmentRoleId">
+                  @if (rolesState.kind === 'ready') {
+                    @for (role of rolesState.items; track role.roleId) {
+                      <mat-option [value]="role.roleId">
+                        {{ role.displayName || role.roleId }} - {{ role.roleId }}
+                      </mat-option>
+                    }
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-button type="button" (click)="assignRole()">Assign role</button>
+              <button mat-button type="button" (click)="revokeRole()">Revoke role</button>
+            </form>
+            @if (permissionsState.kind === 'ready') {
+              <section class="permission-catalog"><h3>Permission catalog</h3><p>{{ permissionsState.items.join(', ') || 'none visible' }}</p></section>
+            }
+            @if (rolesState.kind === 'loading') {
+              <section class="access-state"><h3>Loading roles</h3></section>
+            } @else if (rolesState.kind === 'unavailable') {
+              <section class="access-state"><h3>Roles unavailable</h3><p>{{ rolesState.message }}</p></section>
+            } @else if (rolesState.kind === 'ready') {
+              @if (rolesState.items.length === 0) {
+                <section class="access-state"><h3>No visible roles</h3></section>
+              } @else {
+                <section class="admin-data-table" aria-label="Role inventory">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th scope="col">Role</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Permissions</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (role of rolesState.items; track role.roleId) {
+                        <tr>
+                          <td>
+                            <code class="identifier" [title]="role.roleId">{{ role.roleId }}</code>
+                            <p>{{ role.displayName }}</p>
+                          </td>
+                          <td>{{ role.enabled ? 'enabled' : 'disabled' }}</td>
+                          <td>{{ role.permissions.join(', ') || 'none' }}</td>
+                          <td class="table-actions">
+	                            <label class="inline-control">
+	                              <input
+	                                type="checkbox"
+	                                [ngModel]="roleDisableConfirmed(role.roleId)"
+	                                [ngModelOptions]="{ standalone: true }"
+	                                (ngModelChange)="setRoleDisableConfirmation(role.roleId, $event ? role.roleId : '')">
+	                              Confirm selected role
+	                            </label>
+                            <button mat-button type="button" [disabled]="!roleDisableConfirmed(role.roleId)" (click)="disableRole(role.roleId)">Disable</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </section>
+              }
+            }
+          </section>
+          } @else if (documentServerPermissionPolicySelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Access policy</p>
+                <h2 id="admin-content-title">Document-server permission policy</h2>
+                <p>View and replace route-backed domain-scoped document-server permission policy.</p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="loadDocumentServerPermissionPolicy()"
+                [disabled]="operationLoading === 'documentServerPolicyRefresh' || operationLoading === 'documentServerPolicyMutation'">
+                @if (operationLoading === 'documentServerPolicyRefresh') {
+                  Loading
+                } @else {
+                  Load policy
+                }
+              </button>
+            </div>
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+            <section class="policy-form-grid">
+              <form class="admin-form review-form" aria-label="Document-server permission policy load form" (ngSubmit)="loadDocumentServerPermissionPolicy()">
+                <h3>Policy domain</h3>
+                <mat-form-field appearance="outline">
+                  <mat-label>Document-store domain id</mat-label>
+                  <input matInput name="documentServerPolicyDomainId" maxlength="64" [(ngModel)]="documentServerPolicyDomainId">
+                </mat-form-field>
+                <label class="inline-control">
+                  <input type="checkbox" name="documentServerPolicyEnabled" [(ngModel)]="documentServerPolicyEnabled">
+                  Policy enabled
+                </label>
+                <button
+                  mat-flat-button
+                  type="submit"
+                  [disabled]="operationLoading === 'documentServerPolicyRefresh' || operationLoading === 'documentServerPolicyMutation'">
+                  Load route-backed policy
+                </button>
+              </form>
+              <form class="admin-form review-form" aria-label="Document-server permission grant form">
+                <h3>Stage grant</h3>
+                <mat-form-field appearance="outline">
+                  <mat-label>Principal kind</mat-label>
+                  <mat-select name="documentServerGrantPrincipalType" [(ngModel)]="documentServerGrantPrincipalType">
+                    <mat-option value="SUBJECT">Subject</mat-option>
+                    <mat-option value="GROUP">Group</mat-option>
+                    <mat-option value="ROLE">Role</mat-option>
+                  </mat-select>
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Principal</mat-label>
+                  <mat-select name="documentServerGrantPrincipalId" [(ngModel)]="documentServerGrantPrincipalId">
+                    @if (documentServerGrantPrincipalType === 'SUBJECT' && subjectsState.kind === 'ready') {
+                      @for (subject of subjectsState.items; track subject.subjectId) {
+                        <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+                      }
+                    } @else if (documentServerGrantPrincipalType === 'GROUP' && groupsState.kind === 'ready') {
+                      @for (group of groupsState.items; track group.groupId) {
+                        <mat-option [value]="group.groupId">{{ group.displayName || group.groupId }} - {{ group.groupId }}</mat-option>
+                      }
+                    } @else if (documentServerGrantPrincipalType === 'ROLE' && rolesState.kind === 'ready') {
+                      @for (role of rolesState.items; track role.roleId) {
+                        <mat-option [value]="role.roleId">{{ roleOptionLabel(role) }}</mat-option>
+                      }
+                    } @else {
+                      <mat-option value="" disabled>No visible principals available</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <fieldset class="permission-checklist">
+                  <legend>Document-server permissions</legend>
+                  @for (permission of documentServerPermissionNames; track permission) {
+                    <label class="inline-control">
+                      <input
+                        type="checkbox"
+                        [ngModel]="documentServerGrantPermissionSelected(permission)"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="setDocumentServerGrantPermission(permission, $event)">
+                      {{ permission }}
+                    </label>
+                  }
+                </fieldset>
+                <button mat-button type="button" (click)="addDocumentServerPolicyGrant()">Add staged grant</button>
+              </form>
+            </section>
+            @if (documentServerPolicyState.kind === 'idle') {
+              <section class="access-state"><h3>Enter a document-store domain id and load its policy.</h3></section>
+            } @else if (documentServerPolicyState.kind === 'loading') {
+              <section class="access-state"><h3>Loading document-server permission policy</h3></section>
+            } @else if (documentServerPolicyState.kind === 'unavailable') {
+              <section class="access-state">
+                <h3>Document-server permission policy unavailable</h3>
+                <p>{{ documentServerPolicyState.message }}</p>
+                @if (documentServerPolicyState.reference) {
+                  <p>{{ documentServerPolicyState.reference }}</p>
+                }
+              </section>
+            } @else if (documentServerPolicyState.kind === 'ready') {
+              <article class="detail-panel">
+                <h3>Loaded policy</h3>
+                <dl class="detail-list">
+                  <div><dt>Domain</dt><dd><code class="identifier">{{ safeDocumentServerPolicyDisplay(documentServerPolicyState.policy.domainId) }}</code></dd></div>
+                  <div><dt>Enabled</dt><dd>{{ documentServerPolicyState.policy.enabled }}</dd></div>
+                  <div><dt>Generation</dt><dd>{{ documentServerPolicyState.policy.generation }}</dd></div>
+                  <div><dt>Fingerprint</dt><dd><code class="identifier">{{ safeDocumentServerPolicyDisplay(documentServerPolicyState.policy.policyFingerprint) }}</code></dd></div>
+                  <div><dt>Request</dt><dd>{{ safeDocumentServerPolicyDisplay(documentServerPolicyState.policy.requestId) }}</dd></div>
+                  <div><dt>Correlation</dt><dd>{{ safeDocumentServerPolicyDisplay(documentServerPolicyState.policy.correlationId) }}</dd></div>
+                </dl>
+              </article>
+            }
+            @if (documentServerPolicyGrants.length === 0) {
+              <section class="access-state"><h3>No staged grants</h3></section>
+            } @else {
+              <section class="admin-data-table" aria-label="Document-server permission policy grants">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Principal</th>
+                      <th scope="col">Enabled</th>
+                      <th scope="col">Permissions</th>
+                      <th scope="col">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (grant of documentServerPolicyGrants; track grant.principalType + ':' + grant.principalId; let index = $index) {
+                      <tr>
+                        <td>{{ grant.principalType }} <code class="identifier">{{ safeDocumentServerPolicyDisplay(grant.principalId) }}</code></td>
+                        <td>{{ grant.enabled ?? true }}</td>
+                        <td>{{ grant.permissions.join(', ') }}</td>
+                        <td><button mat-button type="button" (click)="removeDocumentServerPolicyGrant(index)">Remove</button></td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </section>
+            }
+            <div class="index-actions">
+              <button
+                mat-flat-button
+                type="button"
+                (click)="saveDocumentServerPermissionPolicy()"
+                [disabled]="operationLoading === 'documentServerPolicyMutation' || operationLoading === 'documentServerPolicyRefresh'">
+                @if (operationLoading === 'documentServerPolicyMutation') {
+                  Saving
+                } @else {
+                  Save reviewed policy
+                }
+              </button>
+            </div>
+          </section>
+          } @else if (sessionAssuranceSelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Security administration</p>
+                <h2 id="admin-content-title">Session assurance</h2>
+                <p>The committed contract supports policy replacement. No current-policy read route is exposed.</p>
+              </div>
+            </div>
+            @if (operationNotice) {
+              <p class="operation-notice" [class.operation-error]="operationNotice.kind === 'error'">{{ operationNotice.message }}</p>
+            }
+            <form class="admin-form review-form" aria-label="Session assurance policy form" (ngSubmit)="updateSessionAssurance()">
+              <h3>Review session assurance policy update</h3>
+              <p>Policy <code class="identifier" [title]="sessionAssurancePolicyId">{{ sessionAssurancePolicyId || 'policy id' }}</code>; methods {{ sessionAssuranceAuthenticationMethods || 'none' }}; max clearance {{ sessionAssuranceMaxClearanceLabel }} rank {{ sessionAssuranceMaxClearanceRank }}.</p>
+              <label class="inline-control"><input type="checkbox" name="sessionAssuranceEnabled" [(ngModel)]="sessionAssuranceEnabled"> Enabled</label>
+              <mat-form-field appearance="outline"><mat-label>Policy id</mat-label><input matInput name="sessionAssurancePolicyId" maxlength="64" [(ngModel)]="sessionAssurancePolicyId"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Authentication methods</mat-label><input matInput name="sessionAssuranceAuthenticationMethods" maxlength="512" [(ngModel)]="sessionAssuranceAuthenticationMethods"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Provider ids</mat-label><input matInput name="sessionAssuranceProviderIds" maxlength="512" [(ngModel)]="sessionAssuranceProviderIds"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Max clearance label</mat-label><input matInput name="sessionAssuranceMaxClearanceLabel" maxlength="128" [(ngModel)]="sessionAssuranceMaxClearanceLabel"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Max clearance rank</mat-label><input matInput name="sessionAssuranceMaxClearanceRank" type="number" min="0" [(ngModel)]="sessionAssuranceMaxClearanceRank"></mat-form-field>
+              <mat-form-field appearance="outline"><mat-label>Allowed compartments</mat-label><input matInput name="sessionAssuranceAllowedCompartments" maxlength="512" [(ngModel)]="sessionAssuranceAllowedCompartments"></mat-form-field>
+              <button mat-flat-button type="submit">Store reviewed policy</button>
+            </form>
+          </section>
+          } @else if (sessionAdministrationSelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Security administration</p>
+                <h2 id="admin-content-title" #browserSessionsTitle tabindex="-1">Browser sessions</h2>
+                <p>Inventory and invalidation use only opaque session handles and safe subject ids.</p>
+              </div>
+              <button
+                mat-button
+                type="button"
+                (click)="refreshSessionAdministrationList()"
+                [disabled]="sessionAdministrationBusy()">
+                @if (operationLoading === 'sessionRefresh') {
+                  Refreshing
+                } @else {
+                  Refresh
+                }
+              </button>
+            </div>
+            @if (operationNotice) {
+              <p
+                class="operation-notice"
+                [class.operation-error]="operationNotice.kind === 'error'"
+                [attr.role]="operationNotice.kind === 'error' ? 'alert' : 'status'">
+                {{ operationNotice.message }}
+                @if (operationNotice.reference) {
+                  <span>{{ operationNotice.reference }}</span>
+                }
+              </p>
+            }
+            <form class="admin-form review-form" aria-label="Browser-session administration controls">
+              <h3>Session controls</h3>
+              <mat-form-field appearance="outline">
+                <mat-label>Inventory limit</mat-label>
+                <input matInput name="sessionInventoryLimit" type="number" min="1" max="100" [(ngModel)]="sessionInventoryLimit">
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Session id</mat-label>
+                <mat-select name="sessionInvalidationSessionId" [(ngModel)]="sessionInvalidationSessionId">
+                  @if (sessionAdministrationState.kind === 'ready' && sessionAdministrationState.sessions.length > 0) {
+                    @for (session of sessionAdministrationState.sessions; track session.sessionId) {
+                      <mat-option [value]="session.sessionId">
+                        {{ session.sessionId }} - {{ session.subjectId }} - {{ session.state }}
+                      </mat-option>
+                    }
+                  } @else {
+                    <mat-option value="" disabled>No active sessions available</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-button type="button"
+                (click)="reviewBrowserSessionInvalidation(sessionInvalidationSessionId, $event.currentTarget)"
+                [disabled]="sessionAdministrationBusy()">Review session invalidation</button>
+              <mat-form-field appearance="outline">
+                <mat-label>Subject id</mat-label>
+                <mat-select name="sessionInvalidationSubjectId" [(ngModel)]="sessionInvalidationSubjectId">
+                  @if (subjectsState.kind === 'ready' && subjectsState.items.length > 0) {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subjectOptionLabel(subject) }}
+                      </mat-option>
+                    }
+                  } @else {
+                    <mat-option value="" disabled>No visible subjects available</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-button type="button"
+                (click)="reviewSubjectSessionInvalidation($event.currentTarget)"
+                [disabled]="sessionAdministrationBusy()">Review subject invalidation</button>
+            </form>
+            @if (sessionOperationReview) {
+              <section class="operation-result" aria-label="Browser-session operation review"
+                (keydown.escape)="$event.stopPropagation(); cancelSessionOperationReview(browserSessionsTitle)">
+                <h3 #sessionReviewTitle tabindex="-1">Review session invalidation</h3>
+                @if (sessionOperationReview.sessionId) {
+                  <p>Session <code class="identifier">{{ sessionOperationReview.sessionId }}</code> will be invalidated if still present.</p>
+                }
+                @if (sessionOperationReview.subjectId) {
+                  <p>All active browser sessions for subject <code class="identifier">{{ sessionOperationReview.subjectId }}</code> will be invalidated if present.</p>
+                }
+                <div class="index-actions">
+                  <button mat-button type="button" (click)="cancelSessionOperationReview(browserSessionsTitle)"
+                    [disabled]="sessionMutationPending">Back</button>
+                  <button mat-flat-button type="button" (click)="confirmSessionOperation(browserSessionsTitle)"
+                    [disabled]="sessionAdministrationBusy()">Confirm invalidation</button>
+                </div>
+              </section>
+            }
+            @if (sessionAdministrationState.kind === 'idle') {
+              <section class="access-state"><h3>Browser-session inventory is ready to refresh.</h3></section>
+            } @else if (sessionAdministrationState.kind === 'loading') {
+              <section class="access-state"><h3>Loading browser sessions</h3></section>
+            } @else if (sessionAdministrationState.kind === 'unavailable') {
+              <section class="access-state"><h3>Browser-session administration unavailable</h3><p>{{ sessionAdministrationState.message }}</p></section>
+            } @else if (sessionAdministrationState.kind === 'ready') {
+              @if (sessionAdministrationState.sessions.length === 0) {
+                <section class="access-state"><h3>No active browser sessions were returned.</h3></section>
+              } @else {
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Session</th>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Method</th>
+                        <th scope="col">Provider</th>
+                        <th scope="col">Expiry</th>
+                        <th scope="col">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (session of sessionAdministrationState.sessions; track session.sessionId) {
+                        <tr [class.selected-row]="browserSessionSelected(session.sessionId)">
+                          <td><code class="identifier">{{ session.sessionId }}</code></td>
+                          <td><code class="identifier">{{ session.subjectId }}</code></td>
+                          <td>{{ session.authenticationMethod }}</td>
+                          <td>{{ session.providerId }}</td>
+                          <td>{{ session.expiresAt }}</td>
+                          <td class="table-actions">
+                            <button mat-button type="button" (click)="selectBrowserSession(session.sessionId)">{{ browserSessionSelected(session.sessionId) ? 'Hide' : 'Details' }}</button>
+                            <button mat-button type="button"
+                              (click)="reviewBrowserSessionInvalidation(session.sessionId, $event.currentTarget)"
+                              [disabled]="sessionAdministrationBusy()">Invalidate</button>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (selectedBrowserSession(); as session) {
+                <article class="detail-panel">
+                  <h3>Selected browser session</h3>
+                  <p>Issued {{ session.issuedAt }}. State {{ session.state }}.</p>
+                  <p>No cookie value, token digest, external evidence, or recovery material is displayed.</p>
+                </article>
+              }
+            }
+          </section>
+          } @else if (recoveryAdministrationSelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Security administration</p>
+                <h2 id="admin-content-title">Recovery administration</h2>
+                <p>Manage governed local-account recovery state through route-backed operations.</p>
+              </div>
+            </div>
+            @if (operationNotice) {
+              <p class="operation-notice" [class.operation-error]="operationNotice.kind === 'error'">{{ operationNotice.message }}</p>
+            }
+            <form class="admin-form review-form" aria-label="Recovery administration controls">
+              <h3>Recovery state</h3>
+              <mat-form-field appearance="outline">
+                <mat-label>Subject id</mat-label>
+                <mat-select name="recoveryStateSubjectId" [(ngModel)]="recoveryStateSubjectId">
+                  @if (subjectsState.kind === 'ready' && subjectsState.items.length > 0) {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subjectOptionLabel(subject) }}
+                      </mat-option>
+                    }
+                  } @else {
+                    <mat-option value="" disabled>No visible subjects available</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-button type="button" (click)="refreshRecoveryState()" [disabled]="operationLoading === 'recoveryRefresh'">Load state</button>
+              <mat-form-field appearance="outline">
+                <mat-label>Operation subject id</mat-label>
+                <mat-select name="recoverySubjectId" [(ngModel)]="recoverySubjectId">
+                  @if (subjectsState.kind === 'ready' && subjectsState.items.length > 0) {
+                    @for (subject of subjectsState.items; track subject.subjectId) {
+                      <mat-option [value]="subject.subjectId">
+                        {{ subjectOptionLabel(subject) }}
+                      </mat-option>
+                    }
+                  } @else {
+                    <mat-option value="" disabled>No visible subjects available</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Recovery contact</mat-label>
+                <input matInput name="recoveryContactValue" maxlength="254" [(ngModel)]="recoveryContactValue">
+              </mat-form-field>
+              <label class="inline-control"><input type="checkbox" name="recoveryClearContact" [(ngModel)]="recoveryClearContact"> Clear contact</label>
+              <button mat-button type="button" (click)="reviewRecoveryContactUpdate()">Review contact update</button>
+              <mat-form-field appearance="outline">
+                <mat-label>Validity minutes</mat-label>
+                <input matInput name="recoveryIssueValidityMinutes" type="number" min="1" max="60" [(ngModel)]="recoveryIssueValidityMinutes">
+              </mat-form-field>
+              <label class="inline-control"><input type="checkbox" name="recoveryIssueRequireTotpRebind" [(ngModel)]="recoveryIssueRequireTotpRebind"> Require TOTP rebind</label>
+              <button mat-button type="button" (click)="reviewRecoveryIssue()">Review secret issuance</button>
+              <button mat-button type="button" (click)="reviewRecoveryInvalidation()">Review invalidation</button>
+            </form>
+            @if (recoveryOperationReview) {
+              <section class="operation-result" aria-label="Recovery operation review">
+                <h3>Review recovery operation</h3>
+                <p>Operation {{ recoveryOperationReview.operation }} for subject <code class="identifier">{{ recoveryOperationReview.subjectId }}</code>.</p>
+                <div class="index-actions">
+                  <button mat-button type="button" (click)="cancelRecoveryOperationReview()">Back</button>
+                  <button mat-flat-button type="button" (click)="confirmRecoveryOperation()" [disabled]="operationLoading === 'recoveryMutation'">Confirm</button>
+                </div>
+              </section>
+            }
+            @if (recoveryAdministrationState.kind === 'loading') {
+              <section class="access-state"><h3>Loading recovery administration</h3></section>
+            } @else if (recoveryAdministrationState.kind === 'unavailable') {
+              <section class="access-state"><h3>Recovery administration state unavailable</h3><p>{{ recoveryAdministrationState.message }}</p></section>
+            } @else if (recoveryAdministrationState.kind === 'ready') {
+              @if (recoveryAdministrationState.oneTimeIssue) {
+                <section class="custody-panel" role="status">
+                  <p class="eyebrow">Display once</p>
+                  <h3>Deliver this recovery secret outside the browser now.</h3>
+                  <p>This value is kept only in component memory and clears on navigation or the next recovery operation.</p>
+                  <dl class="detail-list">
+                    <div><dt>Contact</dt><dd><code class="identifier">{{ recoveryAdministrationState.oneTimeIssue.contactValue }}</code></dd></div>
+                    <div><dt>Recovery secret</dt><dd><code class="identifier secret-value">{{ recoveryAdministrationState.oneTimeIssue.recoverySecret }}</code></dd></div>
+                  </dl>
+                </section>
+              }
+              <article class="detail-panel">
+                <h3>Recovery state</h3>
+                <p>Contact present: {{ recoveryAdministrationState.result.contactPresent }}.</p>
+                <p>Active recovery: {{ recoveryAdministrationState.result.activeRecovery }}.</p>
+                <p>TOTP rebind required: {{ recoveryAdministrationState.result.totpRebindRequired }}.</p>
+                @if (recoveryAdministrationState.result.expiresAt) {
+                  <p>Expires: {{ recoveryAdministrationState.result.expiresAt }}.</p>
+                }
+              </article>
+            }
+          </section>
+          } @else if (indexSecuritySelected()) {
+          <section class="security-admin-panel" aria-labelledby="admin-content-title">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Access policy</p>
+                <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+                <p>{{ navigationItemSummary(selectedItem, language) }}</p>
+              </div>
+              <button mat-button type="button" (click)="refreshIndexSecurityList()">Refresh</button>
+            </div>
+            @if (operationNotice) {
+              <p class="operation-notice" [class.operation-error]="operationNotice.kind === 'error'">{{ operationNotice.message }}</p>
+            }
+            <section class="policy-form-grid">
+              @if (selectedItem.id === 'index-acls') {
+              <form class="admin-form review-form" aria-label="Index owner transfer form" (ngSubmit)="transferIndexOwner()">
+                <h3>Review owner transfer</h3>
+                <p>Index <code class="identifier" [title]="indexOwnerTransferIndexId">{{ indexOwnerTransferIndexId || 'index id' }}</code>; new owner <code class="identifier" [title]="indexOwnerSubjectId">{{ indexOwnerSubjectId || 'subject id' }}</code>.</p>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexOwnerTransferIndexId" [(ngModel)]="indexOwnerTransferIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>New owner subject</mat-label>
+	                  <mat-select name="indexOwnerSubjectId" [(ngModel)]="indexOwnerSubjectId">
+	                    @if (subjectsState.kind === 'ready') {
+	                      @for (subject of subjectsState.items; track subject.subjectId) {
+	                        <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+	                <label class="inline-control">
+	                  <input
+	                    type="checkbox"
+	                    name="indexOwnerTransferConfirmation"
+	                    [ngModel]="indexOwnerTransferConfirmed()"
+	                    (ngModelChange)="setIndexOwnerTransferConfirmed($event)">
+	                  Confirm selected index owner transfer
+	                </label>
+                <button mat-button type="submit">Transfer reviewed owner</button>
+              </form>
+              <form class="admin-form review-form" aria-label="Index ACL mutation form">
+                <h3>Review ACL change</h3>
+                <p>{{ indexAclPrincipalKind }} <code class="identifier" [title]="indexAclPrincipalId">{{ indexAclPrincipalId || 'principal id' }}</code>; permission {{ indexAclPermission || 'permission' }}.</p>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexAclIndexId" [(ngModel)]="indexAclIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+	                <mat-form-field appearance="outline"><mat-label>Principal kind</mat-label><mat-select name="indexAclPrincipalKind" [(ngModel)]="indexAclPrincipalKind">@for (kind of principalKinds; track kind) {<mat-option [value]="kind">{{ kind }}</mat-option>}</mat-select></mat-form-field>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Principal</mat-label>
+	                  <mat-select name="indexAclPrincipalId" [(ngModel)]="indexAclPrincipalId">
+	                    @if (indexAclPrincipalKind === 'SUBJECT' && subjectsState.kind === 'ready') {
+	                      @for (subject of subjectsState.items; track subject.subjectId) {
+	                        <mat-option [value]="subject.subjectId">{{ subjectOptionLabel(subject) }}</mat-option>
+	                      }
+	                    }
+	                    @if (indexAclPrincipalKind === 'GROUP' && groupsState.kind === 'ready') {
+	                      @for (group of groupsState.items; track group.groupId) {
+	                        <mat-option [value]="group.groupId">{{ groupOptionLabel(group) }}</mat-option>
+	                      }
+	                    }
+	                    @if (indexAclPrincipalKind === 'ROLE' && rolesState.kind === 'ready') {
+	                      @for (role of rolesState.items; track role.roleId) {
+	                        <mat-option [value]="role.roleId">{{ roleOptionLabel(role) }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Permission</mat-label><input matInput name="indexAclPermission" maxlength="128" [(ngModel)]="indexAclPermission"></mat-form-field>
+                <button mat-button type="button" (click)="grantIndexAcl()">Grant ACL</button>
+                <button mat-button type="button" (click)="revokeIndexAcl()">Revoke ACL</button>
+              </form>
+              }
+              @if (selectedItem.id === 'labels-integrity') {
+              <form class="admin-form review-form" aria-label="Index confidentiality form" (ngSubmit)="updateIndexConfidentiality()">
+                <h3>Review confidentiality update</h3>
+                <p>Level {{ indexConfidentialityLevel || 'label' }} rank {{ indexConfidentialityRank }}; read {{ indexConfidentialityReadRule }}; write {{ indexConfidentialityWriteRule }}.</p>
+                <label class="inline-control"><input type="checkbox" name="indexConfidentialityPolicyEnabled" [(ngModel)]="indexConfidentialityPolicyEnabled"> Policy enabled</label>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexConfidentialityIndexId" [(ngModel)]="indexConfidentialityIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Classification level</mat-label><input matInput name="indexConfidentialityLevel" maxlength="128" [(ngModel)]="indexConfidentialityLevel"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Classification rank</mat-label><input matInput name="indexConfidentialityRank" type="number" min="0" [(ngModel)]="indexConfidentialityRank"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Compartments</mat-label><input matInput name="indexConfidentialityCompartments" maxlength="512" [(ngModel)]="indexConfidentialityCompartments"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Read rule</mat-label><input matInput name="indexConfidentialityReadRule" maxlength="64" [(ngModel)]="indexConfidentialityReadRule"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Write rule</mat-label><input matInput name="indexConfidentialityWriteRule" maxlength="64" [(ngModel)]="indexConfidentialityWriteRule"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Compartment rule</mat-label><input matInput name="indexConfidentialityCompartmentRule" maxlength="64" [(ngModel)]="indexConfidentialityCompartmentRule"></mat-form-field>
+                <button mat-button type="submit">Apply confidentiality update</button>
+              </form>
+              <form class="admin-form review-form" aria-label="Index integrity form" (ngSubmit)="updateIndexIntegrity()">
+                <h3>Review integrity update</h3>
+                <p>Level {{ indexIntegrityLevel || 'label' }} rank {{ indexIntegrityRank }}; read {{ indexIntegrityReadRule }}; write {{ indexIntegrityWriteRule }}.</p>
+                <label class="inline-control"><input type="checkbox" name="indexIntegrityPolicyEnabled" [(ngModel)]="indexIntegrityPolicyEnabled"> Policy enabled</label>
+                <label class="inline-control"><input type="checkbox" name="indexIntegrityTrustedIngestRequired" [(ngModel)]="indexIntegrityTrustedIngestRequired"> Trusted ingest required</label>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexIntegrityIndexId" [(ngModel)]="indexIntegrityIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Integrity level</mat-label><input matInput name="indexIntegrityLevel" maxlength="128" [(ngModel)]="indexIntegrityLevel"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Integrity rank</mat-label><input matInput name="indexIntegrityRank" type="number" min="0" [(ngModel)]="indexIntegrityRank"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Allowed ingest profiles</mat-label><input matInput name="indexIntegrityAllowedIngestProfiles" maxlength="512" [(ngModel)]="indexIntegrityAllowedIngestProfiles"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Read rule</mat-label><input matInput name="indexIntegrityReadRule" maxlength="64" [(ngModel)]="indexIntegrityReadRule"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Write rule</mat-label><input matInput name="indexIntegrityWriteRule" maxlength="64" [(ngModel)]="indexIntegrityWriteRule"></mat-form-field>
+                <button mat-button type="submit">Apply integrity update</button>
+              </form>
+              <form class="admin-form review-form" aria-label="Index level registry form" (ngSubmit)="updateIndexLevelRegistries()">
+                <h3>Review level registry replacement</h3>
+                <p>Use one level per line as <code>levelId:rank:enabled</code>. This replaces both registries through the committed route.</p>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexLevelIndexId" [(ngModel)]="indexLevelIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Confidentiality levels</mat-label><textarea matInput name="indexLevelConfidentialityLevels" rows="3" [(ngModel)]="indexLevelConfidentialityLevels"></textarea></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Integrity levels</mat-label><textarea matInput name="indexLevelIntegrityLevels" rows="3" [(ngModel)]="indexLevelIntegrityLevels"></textarea></mat-form-field>
+                <button mat-button type="submit">Replace reviewed registries</button>
+              </form>
+              }
+              @if (selectedItem.id === 'conflict-policy') {
+              <form class="admin-form review-form" aria-label="Index conflict form" (ngSubmit)="updateIndexConflict()">
+                <h3>Review conflict policy update</h3>
+                <p>Class {{ indexConflictClass || 'class' }}; group {{ indexConflictGroup || 'group' }}.</p>
+                <label class="inline-control"><input type="checkbox" name="indexConflictPolicyEnabled" [(ngModel)]="indexConflictPolicyEnabled"> Policy enabled</label>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexConflictIndexId" [(ngModel)]="indexConflictIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Conflict class</mat-label><input matInput name="indexConflictClass" maxlength="128" [(ngModel)]="indexConflictClass"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Conflict group</mat-label><input matInput name="indexConflictGroup" maxlength="128" [(ngModel)]="indexConflictGroup"></mat-form-field>
+                <button mat-button type="submit">Apply conflict update</button>
+              </form>
+              }
+              @if (selectedItem.id === 'conflict-policy') {
+              <form class="admin-form review-form" aria-label="Index accepted authentication form" (ngSubmit)="updateIndexAcceptedAuthentication()">
+                <h3>Review accepted-authentication update</h3>
+                <p>Minimum assurance rank {{ indexAcceptedAuthMinimumAssuranceRank }}; MFA {{ indexAcceptedAuthRequireMfa ? 'required' : 'not required' }}.</p>
+	                <mat-form-field appearance="outline">
+	                  <mat-label>Index</mat-label>
+	                  <mat-select name="indexAcceptedAuthIndexId" [(ngModel)]="indexAcceptedAuthIndexId">
+	                    @if (indexSecurityState.kind === 'ready') {
+	                      @for (index of indexSecurityState.items; track index.indexId) {
+	                        <mat-option [value]="index.indexId">{{ index.indexId }} - {{ index.state }}</mat-option>
+	                      }
+	                    }
+	                  </mat-select>
+	                </mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Allowed provider ids</mat-label><input matInput name="indexAcceptedAuthAllowedProviderIds" maxlength="512" [(ngModel)]="indexAcceptedAuthAllowedProviderIds"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Allowed provider kind ids</mat-label><input matInput name="indexAcceptedAuthAllowedProviderKindIds" maxlength="512" [(ngModel)]="indexAcceptedAuthAllowedProviderKindIds"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Allowed authentication methods</mat-label><input matInput name="indexAcceptedAuthAllowedMethods" maxlength="512" [(ngModel)]="indexAcceptedAuthAllowedMethods"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Allowed evidence schema ids</mat-label><input matInput name="indexAcceptedAuthAllowedEvidenceSchemaIds" maxlength="512" [(ngModel)]="indexAcceptedAuthAllowedEvidenceSchemaIds"></mat-form-field>
+                <mat-form-field appearance="outline"><mat-label>Minimum assurance rank</mat-label><input matInput name="indexAcceptedAuthMinimumAssuranceRank" type="number" min="0" [(ngModel)]="indexAcceptedAuthMinimumAssuranceRank"></mat-form-field>
+                <label class="inline-control"><input type="checkbox" name="indexAcceptedAuthRequireMfa" [(ngModel)]="indexAcceptedAuthRequireMfa"> Require MFA</label>
+                <label class="inline-control"><input type="checkbox" name="indexAcceptedAuthRequireProductionEligibleProvider" [(ngModel)]="indexAcceptedAuthRequireProductionEligibleProvider"> Require production-eligible provider</label>
+                <label class="inline-control"><input type="checkbox" name="indexAcceptedAuthRejectPublicProviders" [(ngModel)]="indexAcceptedAuthRejectPublicProviders"> Reject public providers</label>
+                <label class="inline-control"><input type="checkbox" name="indexAcceptedAuthServiceOnly" [(ngModel)]="indexAcceptedAuthServiceOnly"> Service only</label>
+                <label class="inline-control"><input type="checkbox" name="indexAcceptedAuthAllowDevelopmentProviders" [(ngModel)]="indexAcceptedAuthAllowDevelopmentProviders"> Allow development providers</label>
+                <button mat-button type="submit">Apply accepted-authentication update</button>
+              </form>
+              }
+            </section>
+            @if (indexSecurityState.kind === 'loading') {
+              <section class="access-state"><h3>Loading index security</h3></section>
+            } @else if (indexSecurityState.kind === 'unavailable') {
+              <section class="access-state"><h3>Index security unavailable</h3><p>{{ indexSecurityState.message }}</p></section>
+            } @else if (indexSecurityState.kind === 'ready') {
+              @if (indexSecurityState.items.length === 0) {
+                <section class="access-state"><h3>No visible index security records</h3></section>
+              } @else {
+                <section class="admin-table-list" aria-label="Index security inventory">
+                  @for (index of indexSecurityState.items; track index.indexId) {
+                    <article class="admin-record">
+                      <h3><code class="identifier" [title]="index.indexId">{{ index.indexId }}</code></h3>
+                      <p>Owner <code class="identifier" [title]="index.ownerSubjectId">{{ index.ownerSubjectId }}</code>. State {{ index.state }}.</p>
+                      <p>ACL entries: {{ index.aclEntries.length }}. Confidentiality {{ index.confidentiality.classificationLevel }} rank {{ index.confidentiality.classificationRank }}. Integrity {{ index.integrity.integrityLevel }} rank {{ index.integrity.integrityRank }}.</p>
+                      <p>Conflict class {{ index.conflict.conflictClass }} / {{ index.conflict.conflictGroup }}. Accepted methods: {{ index.acceptedAuthentication.allowedAuthenticationMethods.join(', ') || 'none' }}.</p>
+                      @if (index.aclEntries.length > 0) {
+                        <ul class="compact-list">
+                          @for (acl of index.aclEntries; track acl.principalKind + acl.principalId) {
+                            <li>{{ acl.principalKind }} <code class="identifier" [title]="acl.principalId">{{ acl.principalId }}</code>: {{ acl.permissions.join(', ') }}</li>
+                          }
+                        </ul>
+                      }
+                    </article>
+                  }
+                </section>
+              }
+            }
+          </section>
+          } @else {
+          <section class="access-state">
+            <p class="eyebrow">{{ 'results.notAvailable' | egothorTranslate }}</p>
+            <h2 id="admin-content-title">{{ navigationItemLabel(selectedItem, language) }}</h2>
+            <p>{{ navigationItemSummary(selectedItem, language) }}</p>
+            <p>
+              No administrative data is fetched for this selection.
+            </p>
+          </section>
+          }
+        </main>
+      </div>
+    }
+    }
+  }
+</section>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="392" viewBox="0 0 680 392" role="img" aria-labelledby="title description">
+  <title id="title">Text projection from three PDF fixtures</title>
+  <desc id="description">Text-only PDF yields textlayeralpha. The image-only PDF has visible bitmap letters and yields no body value. The mixed PDF yields mixedlayerbeta from its text page.</desc>
+  <defs>
+    <linearGradient id="background" x2="1" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#f8fafc"/>
+      <stop offset="1" stop-color="#edf3f7"/>
+    </linearGradient>
+    <g id="page">
+      <rect x="0" y="0" width="50" height="58" rx="6" fill="#fff" stroke="#94a7ba" stroke-width="2"/>
+    </g>
+    <g id="textPage">
+      <use href="#page"/>
+      <path d="M10 19h29M10 29h29M10 39h19" fill="none" stroke="#1b6658" stroke-linecap="round" stroke-width="4"/>
+    </g>
+    <g id="imagePage">
+      <use href="#page"/>
+      <rect x="7" y="16" width="36" height="25" rx="3" fill="#f3e5cd"/>
+      <path d="M12 22h7m-3.5 0v13m-3.5 0h7m4 0V22l7 13V22m4 0v13m0-6 6-7m-6 7 6 6" fill="none" stroke="#704615" stroke-width="1.5"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#657a90" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+      <path d="M0 0h30m-7-7 7 7-7 7"/>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="678" height="390" rx="20" fill="url(#background)" stroke="#d7e0e8" stroke-width="2"/>
+  <g font-family="system-ui, sans-serif">
+    <g fill="#34516b" font-size="21" font-weight="650">
+      <text x="32" y="44">PDF fixtures</text>
+      <text x="412" y="44">Extracted body</text>
+    </g>
+    <path d="M32 63h616M32 163h616M32 263h616" stroke="#cbd7e0"/>
+    <g fill="#162e45" font-size="25" font-weight="650">
+      <text x="32" y="124">Text-only</text>
+      <text x="32" y="224">Image-only</text>
+      <text x="32" y="324">Mixed</text>
+    </g>
+    <use href="#textPage" x="202" y="84"/>
+    <use href="#imagePage" x="202" y="184"/>
+    <use href="#imagePage" x="202" y="284"/>
+    <use href="#textPage" x="268" y="284"/>
+    <use href="#arrow" x="351" y="113"/>
+    <use href="#arrow" x="351" y="213"/>
+    <use href="#arrow" x="351" y="313"/>
+    <g font-family="ui-monospace, monospace" font-size="25" font-weight="650" fill="#155c4f">
+      <text x="412" y="122">textlayeralpha</text>
+      <text x="412" y="322">mixedlayerbeta</text>
+    </g>
+    <text x="412" y="222" font-size="25" font-weight="650" fill="#704615">No value</text>
+  </g>
+</svg>

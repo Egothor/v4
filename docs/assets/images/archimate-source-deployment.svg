@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="416" viewBox="0 0 1000 416" role="img" aria-labelledby="title description">
+  <title id="title">Source-enabled Compose deployment</title>
+  <desc id="description">A client connects to the gateway entry point. The gateway, backend and document server each host their own artifacts on an internal network. Document Server has a separate loopback-only host binding. A separate volume shares public verification material, writable by the backend and read-only to Document Server.</desc>
+  <defs>
+    <symbol id="node" viewBox="0 0 22 22">
+      <path d="m2 7 6-5h12v13l-6 5H2zm0 0h12v13m0-13 6-5" fill="none" stroke="#2b674e" stroke-width="1.35" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="artifact" viewBox="0 0 22 22">
+      <path d="M4 2h10l4 4v14H4zm10 0v5h4" fill="none" stroke="#2b674e" stroke-width="1.35" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+  <rect x="1" y="1" width="998" height="414" rx="18" fill="#f4f9f6" stroke="#a9c5b5"/>
+  <g font-family="system-ui,sans-serif">
+    <g fill="#294f3e" font-size="15" font-weight="650">
+      <text x="41" y="36">Browser / client</text>
+      <text x="684" y="36">Local deployment helper</text>
+    </g>
+    <g fill="#335d49" font-size="13">
+      <text x="110" y="68">Host 8443 → container 8080</text>
+      <text x="729" y="68">127.0.0.1:8081 → 8081</text>
+    </g>
+    <rect x="18" y="81" width="964" height="245" rx="9" fill="#eaf4ee" stroke="#63907a" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="44" y="306" font-size="14" font-weight="650" fill="#2b674e">egothor-internal · Compose network</text>
+    <g fill="#d2eddf" stroke="#63907a" stroke-width="1.3">
+      <rect x="42" y="100" width="252" height="160" rx="5"/>
+      <rect x="374" y="100" width="252" height="160" rx="5"/>
+      <rect x="706" y="100" width="252" height="160" rx="5"/>
+    </g>
+    <g stroke="#3b6954" stroke-width="2" fill="none">
+      <path d="M90 45v55 M714 45v55 M294 190h80 M626 190h80"/>
+    </g>
+    <g fill="#174132" font-size="12" font-weight="650" text-anchor="middle">
+      <text x="334" y="180">TCP 8080</text>
+      <text x="666" y="180">TCP 8081</text>
+    </g>
+    <g fill="#132f25" font-size="17" font-weight="700">
+      <text x="56" y="133">egothor-gateway</text>
+      <text x="388" y="133">egothor-backend</text>
+      <text x="720" y="133" font-size="16">egothor-document-server</text>
+    </g>
+    <g>
+      <use href="#node" x="261" y="109" width="22" height="22"/>
+      <use href="#node" x="593" y="109" width="22" height="22"/>
+      <use href="#node" x="925" y="109" width="22" height="22"/>
+    </g>
+    <g fill="#fff" stroke="#81aa92">
+      <rect x="56" y="152" width="224" height="85" rx="4"/>
+      <rect x="388" y="152" width="224" height="85" rx="4"/>
+      <rect x="720" y="152" width="224" height="85" rx="4"/>
+    </g>
+    <g fill="#193f31" font-size="14" font-weight="600">
+      <text x="68" y="182">Nginx configuration</text>
+      <text x="68" y="214">Angular production bundle</text>
+      <text x="400" y="182">Search Server distribution</text>
+      <text x="400" y="214">server.properties</text>
+      <text x="732" y="182">Document Server distribution</text>
+      <text x="732" y="214">document-server.properties</text>
+    </g>
+    <g>
+      <use href="#artifact" x="252" y="194" width="18" height="18"/>
+      <use href="#artifact" x="584" y="194" width="18" height="18"/>
+      <use href="#artifact" x="916" y="194" width="18" height="18"/>
+    </g>
+    <path d="M500 260v52h93v45 M832 260v52h-93v45" fill="none" stroke="#3b6954" stroke-width="1.7"/>
+    <g fill="#335d49" font-size="13" text-anchor="middle">
+      <text x="535" y="301">Read/write</text>
+      <text x="790" y="301">Read-only</text>
+    </g>
+    <rect x="521" y="353" width="290" height="42" rx="5" fill="#fff" stroke="#63907a" stroke-width="1.4"/>
+    <use href="#artifact" x="538" y="362" width="22" height="22"/>
+    <text x="567" y="379" fill="#193f31" font-size="15" font-weight="650">public-verification.json</text>
+  </g>
+</svg>

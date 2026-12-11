@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" viewBox="0 0 800 320" role="img" aria-labelledby="title desc">
+  <title id="title">Document-key lookup sidecar byte layout</title>
+  <desc id="desc">The file starts with an 80-byte header, followed by 56 bytes per sorted key entry, a variable byte arena containing policy and canonical key bytes, and a 32-byte CRC32C footer. Entry offsets refer to the arena.</desc>
+  <defs>
+    <style>
+      .bg{fill:#f4f7fb}.blue{fill:#e9f2ff;stroke:#77a9e3}.teal{fill:#e8f7f3;stroke:#76c2b5}.amber{fill:#fff4df;stroke:#dfb663}.purple{fill:#f2ecff;stroke:#bda4e2}.box{stroke-width:2}.num{font:700 19px system-ui,sans-serif;fill:#17324e}.label{font:700 17px system-ui,sans-serif;fill:#17324e}.body{font:15px system-ui,sans-serif;fill:#435b70}.mono{font:600 14px ui-monospace,SFMono-Regular,monospace;fill:#36516b}.line{stroke:#768ca2;stroke-width:2;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="800" height="320" rx="18"/>
+  <text class="num" x="25" y="42">.gdbdk v1</text><text class="body" x="190" y="42">Little-endian structure · barrel-local · derived accelerator</text>
+  <rect class="box blue" x="25" y="73" width="175" height="104" rx="12"/>
+  <rect class="box teal" x="215" y="73" width="175" height="104" rx="12"/>
+  <rect class="box amber" x="405" y="73" width="175" height="104" rx="12"/>
+  <rect class="box purple" x="595" y="73" width="180" height="104" rx="12"/>
+  <text class="label" x="42" y="108">Header</text><text class="mono" x="42" y="137">80 bytes</text><text class="body" x="42" y="158">Owner and counts</text>
+  <text class="label" x="232" y="108">Sorted entries</text><text class="mono" x="232" y="137">56 × n bytes</text><text class="body" x="232" y="158">Hash, ID, offsets</text>
+  <text class="label" x="422" y="108">Byte arena</text><text class="mono" x="422" y="137">A bytes</text><text class="body" x="422" y="158">Policy + key bytes</text>
+  <text class="label" x="612" y="108">Footer</text><text class="mono" x="612" y="137">32 bytes</text><text class="body" x="612" y="158">CRC32C coverage</text>
+  <path class="line" d="M200 125H215M390 125H405M580 125H595"/>
+  <text class="num" x="25" y="222">One-entry worked offset map</text>
+  <text class="mono" x="25" y="255">[0,80) header</text><text class="mono" x="215" y="255">[80,136) entry</text><text class="mono" x="405" y="255">[136,138) arena</text><text class="mono" x="595" y="255">[138,170) footer</text>
+  <text class="body" x="25" y="286">For policy “p” (70 hex) and canonical key “a” (61 hex), A = 2 and total file length = 170 bytes.</text>
+</svg>

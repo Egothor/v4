@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="811" viewBox="0 0 380 670" role="img" aria-labelledby="title description">
+  <title id="title">Explicit SPI resolution and resident injection</title>
+  <desc id="description">The application admits a provider, builds a registry, and asks the resolver to validate configuration. Invalid configuration is rejected before that provider is created. For valid configuration, the resolved set owns a term-hash function, which is supplied with its compatibility descriptor to resident open options. The application opens and closes the kernel before closing the resolved set.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 8 4 0 8Z" fill="#534989"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="378" height="668" rx="8" fill="#fbfaff" stroke="#e6e1f4"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="20" y="17" font-size="11" font-weight="700" fill="#65558b" letter-spacing="1.2">APPLICATION CONTROL PLANE</text>
+    <g fill="#f3effc" stroke="#a99ad2" stroke-width="1.4">
+      <rect x="18" y="25" width="344" height="55" rx="6"/>
+      <rect x="18" y="105" width="344" height="55" rx="6"/>
+      <rect x="18" y="185" width="344" height="55" rx="6"/>
+    </g>
+    <g fill="#26223a" text-anchor="middle" font-size="16">
+      <text x="190" y="58">Admit and construct the provider</text>
+      <text x="190" y="138">Build an immutable registry</text>
+      <text x="190" y="218">Validate configuration and create</text>
+    </g>
+    <g fill="none" stroke="#534989" stroke-width="1.6" marker-end="url(#arrow)">
+      <path d="M190 81V98"/>
+      <path d="M190 161V178"/>
+      <path d="M190 241V254H97V264"/>
+      <path d="M190 254H283V264"/>
+      <path d="M97 339V350H190V363"/>
+      <path d="M190 424V443"/>
+      <path d="M190 504V523"/>
+      <path d="M190 584V603"/>
+    </g>
+    <rect x="18" y="270" width="158" height="68" rx="6" fill="#eaf4fb" stroke="#7ca9c8" stroke-width="1.4"/>
+    <text x="97" y="296" text-anchor="middle" font-size="14" font-weight="700" fill="#244d6a">Valid configuration</text>
+    <text x="97" y="317" text-anchor="middle" font-size="13" fill="#244d6a">Resolved set owns it</text>
+    <rect x="204" y="270" width="158" height="68" rx="6" fill="#fff0ec" stroke="#be593c" stroke-width="1.4"/>
+    <text x="283" y="295" text-anchor="middle" font-size="14" font-weight="700" fill="#79301d">Invalid configuration</text>
+    <text x="283" y="315" text-anchor="middle" font-size="12" fill="#79301d">Reject before this create</text>
+    <rect x="18" y="370" width="344" height="54" rx="6" fill="#eaf4fb" stroke="#7ca9c8" stroke-width="1.4"/>
+    <text x="190" y="403" text-anchor="middle" font-size="16" fill="#244d6a">Get the concrete term-hash function</text>
+    <rect x="18" y="450" width="344" height="54" rx="6" fill="#f3effc" stroke="#a99ad2" stroke-width="1.4"/>
+    <text x="190" y="474" text-anchor="middle" font-size="15" fill="#26223a">Supply function and compatibility</text>
+    <text x="190" y="493" text-anchor="middle" font-size="15" fill="#26223a">descriptor to resident options</text>
+    <rect x="18" y="530" width="344" height="54" rx="6" fill="#e9f5ee" stroke="#4a9a69" stroke-width="1.4"/>
+    <text x="190" y="563" text-anchor="middle" font-size="16" font-weight="700" fill="#205338">Open, query, and reopen the kernel</text>
+    <rect x="18" y="610" width="344" height="43" rx="6" fill="#f8f6fc" stroke="#a99ad2" stroke-width="1.4"/>
+    <text x="190" y="637" text-anchor="middle" font-size="14" fill="#51456e">Close kernel, then resolved set</text>
+  </g>
+</svg>

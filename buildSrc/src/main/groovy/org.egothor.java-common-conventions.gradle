@@ -1,0 +1,142 @@
+/* *****************************************************************************
+ * BSD 4-Clause License
+ *
+ * Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+ * LinkedIn: https://www.linkedin.com/in/leo-galambos/
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * 3. All advertising materials mentioning features or use of this software must
+ *    display the following acknowledgement:
+ *    This product includes software developed by Leo Galambos.
+ *
+ * 4. Neither the name of the copyright holder nor the names of contributors may
+ *    be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *****************************************************************************/
+
+plugins {
+    id 'java'
+    id 'eclipse'
+    id 'pmd'
+}
+
+import org.gradle.api.plugins.quality.Pmd
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.javadoc.Javadoc
+import org.gradle.api.tasks.testing.Test
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+pmd {
+    toolVersion = '7.24.0'
+    consoleOutput = true
+    ignoreFailures = false
+    ruleSetFiles = files(rootProject.file('config/pmd/ruleset.xml'))
+    ruleSets = []
+}
+
+eclipse {
+    classpath {
+        downloadJavadoc = true
+        downloadSources = true
+        
+        file {
+            whenMerged { classpath ->
+                classpath.entries.each { entry ->
+                    if (entry.kind == 'lib' || entry.kind == 'var') {
+                        Object usedByScope = entry.entryAttributes.get('gradle_used_by_scope');
+
+                        if (usedByScope != null) {
+                            String scopes = usedByScope.toString();
+
+                            if (scopes.contains('test') || scopes.contains('jmh')) {
+                                entry.entryAttributes.remove('module');
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.withType(Pmd).configureEach {
+    maxHeapSize = '2g'
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+    options.compilerArgs += ['-Xlint:all', '-Werror']
+    
+    if (name != 'compileJava') {
+        modularity.inferModulePath = false
+    }
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.addStringOption('Xdoclint:all', '-quiet')
+    options.addBooleanOption('html5', true)
+    options.addBooleanOption('Werror', true)
+    options.tags('apiNote:a:API Note:')
+    options.tags('implSpec:a:Implementation Requirements:')
+    options.tags('implNote:a:Implementation Note:')
+    options.tags('param')
+    options.tags('return')
+    options.tags('throws')
+    options.tags('since')
+    options.tags('version')
+    options.tags('serialData')
+    options.tags('factory')
+    options.tags('see')
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    modularity.inferModulePath = false
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}

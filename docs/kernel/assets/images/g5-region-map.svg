@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1030 730" role="img" aria-labelledby="title description">
+  <title id="title">G5 barrel byte regions in file order</title>
+  <desc id="description">The G5 barrel starts with a 128-byte header and a table of 24-byte region records, then term, physical-page, and logical-page directories, an empty frame directory, encoded payload, document identity and metadata, scoring statistics, optional term evidence, and a 32-byte checksum footer.</desc>
+  <defs>
+    <style>
+      .head{font:700 26px system-ui,sans-serif;fill:#123454}.sub{font:15px system-ui,sans-serif;fill:#52718b}
+      .col{font:700 13px system-ui,sans-serif;letter-spacing:.08em;fill:#54718c}.name{font:700 17px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#183b5a}
+      .size{font:700 16px system-ui,sans-serif;fill:#255c8d}.detail{font:15px system-ui,sans-serif;fill:#34566f}
+      .num{font:700 15px system-ui,sans-serif;fill:#567692}.meta{fill:#e7f0ff;stroke:#9bbbdc}
+      .data{fill:#e6f5ee;stroke:#9dcfb9}.footer{fill:#fff0d9;stroke:#dfbd8b}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1028" height="728" rx="22" fill="#f8fbff" stroke="#d7e5f1"/>
+  <text x="30" y="45" class="head">G5 primary barrel: regions in byte order</text>
+  <text x="30" y="71" class="sub">The region table stores file-absolute offsets; per-page payload offsets start at the PAYLOAD region.</text>
+  <text x="50" y="109" class="col">ORDER</text><text x="103" y="109" class="col">REGION</text>
+  <text x="531" y="109" class="col">SIZE</text><text x="697" y="109" class="col">PURPOSE</text>
+
+  <rect x="30" y="123" width="970" height="44" rx="8" class="meta"/>
+  <text x="51" y="151" class="num">01</text><text x="103" y="151" class="name">HEADER</text><text x="531" y="151" class="size">128 B</text><text x="697" y="151" class="detail">version, owner, counts, root offsets</text>
+  <rect x="30" y="171" width="970" height="44" rx="8" class="meta"/>
+  <text x="51" y="199" class="num">02</text><text x="103" y="199" class="name">REGION_TABLE</text><text x="531" y="199" class="size">24 B × R</text><text x="697" y="199" class="detail">kind and absolute byte interval</text>
+  <rect x="30" y="219" width="970" height="44" rx="8" class="meta"/>
+  <text x="51" y="247" class="num">03</text><text x="103" y="247" class="name">TERM_TABLE</text><text x="531" y="247" class="size">40 B × T</text><text x="697" y="247" class="detail">FieldTermKey → logical pages</text>
+  <rect x="30" y="267" width="970" height="44" rx="8" class="meta"/>
+  <text x="51" y="295" class="num">04</text><text x="103" y="295" class="name">PAGE_DIRECTORY</text><text x="531" y="295" class="size">16 B × Q</text><text x="697" y="295" class="detail">physical-page packing budget</text>
+  <rect x="30" y="315" width="970" height="44" rx="8" class="meta"/>
+  <text x="51" y="343" class="num">05</text><text x="103" y="343" class="name">SLICE_DIRECTORY</text><text x="531" y="343" class="size">112 B × L</text><text x="697" y="343" class="detail">owner, codec, bounds, lane intervals</text>
+  <rect x="30" y="363" width="970" height="44" rx="8" class="meta"/>
+  <text x="51" y="391" class="num">06</text><text x="103" y="391" class="name">FRAME_DIRECTORY</text><text x="531" y="391" class="size">0 B</text><text x="697" y="391" class="detail">empty in emitted G5 layout</text>
+  <rect x="30" y="411" width="970" height="44" rx="8" class="data"/>
+  <text x="51" y="439" class="num">07</text><text x="103" y="439" class="name">PAYLOAD</text><text x="531" y="439" class="size">variable</text><text x="697" y="439" class="detail">doc, value, optional position lanes</text>
+  <rect x="30" y="459" width="970" height="44" rx="8" class="data"/>
+  <text x="51" y="487" class="num">08</text><text x="103" y="487" class="name">DOCUMENT_IDENTITY</text><text x="531" y="487" class="size">variable</text><text x="697" y="487" class="detail">barrel-local document identity</text>
+  <rect x="30" y="507" width="970" height="44" rx="8" class="data"/>
+  <text x="51" y="535" class="num">09</text><text x="103" y="535" class="name">DOCUMENT_METADATA</text><text x="531" y="535" class="size">variable</text><text x="697" y="535" class="detail">materializable result data</text>
+  <rect x="30" y="555" width="970" height="44" rx="8" class="data"/>
+  <text x="51" y="583" class="num">10</text><text x="103" y="583" class="name">SCORING_STATISTICS</text><text x="531" y="583" class="size">variable</text><text x="697" y="583" class="detail">field-length evidence</text>
+  <rect x="30" y="603" width="970" height="44" rx="8" class="data"/>
+  <text x="51" y="631" class="num">11</text><text x="103" y="631" class="name">CANONICAL_TERM_EVIDENCE</text><text x="531" y="631" class="size">optional</text><text x="697" y="631" class="detail">lazy lexicon rebuild source</text>
+  <rect x="30" y="651" width="970" height="44" rx="8" class="footer"/>
+  <text x="51" y="679" class="num">12</text><text x="103" y="679" class="name">FOOTER</text><text x="531" y="679" class="size">32 B</text><text x="697" y="679" class="detail">CRC32C over preceding bytes</text>
+  <text x="30" y="717" class="sub">T = term count · Q = physical pages · L = logical pages · R = present region records</text>
+</svg>

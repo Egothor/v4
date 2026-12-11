@@ -1,0 +1,8 @@
+# Leading comment
+the
+
+  and
+světe
+# Inline markers are data when not first non-whitespace:
+hash#word
+the

@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 575" role="img" aria-labelledby="title description">
+  <title id="title">Four dynamization policies, one manifest snapshot</title>
+  <desc id="description">Four compatible barrels A, B, C, D each have ten live documents and the same ordinary size stratum. Tiered merges A B C; budgeted retains all; capacity k-merge merges A B C; Galambos1998 merges A D.</desc>
+  <defs>
+    <style>
+      text { font-family: Inter, Arial, sans-serif; fill: #18304a; }
+      .head { font-size: 24px; font-weight: 750; }
+      .sub { font-size: 14px; fill: #53677c; }
+      .label { font-size: 17px; font-weight: 700; }
+      .small { font-size: 13px; fill: #40566c; }
+      .barrel { font-size: 19px; font-weight: 750; text-anchor: middle; }
+      .out { font-size: 15px; font-weight: 680; }
+    </style>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#8093a7"/>
+    </marker>
+  </defs>
+  <rect width="1160" height="575" rx="22" fill="#f3f7fb"/>
+  <text x="34" y="46" class="head">One snapshot, four policy decisions</text>
+  <text x="34" y="71" class="sub">Constructed input · k = 3 · four compatible barrels · maxDoc = live = 10 · ordinary stratum = 2</text>
+  <rect x="34" y="91" width="1092" height="92" rx="14" fill="#e4edf7" stroke="#bfd0e1"/>
+  <text x="56" y="119" class="small">ACTIVE MANIFEST ORDER</text>
+  <g fill="#fff" stroke="#8ba9ca" stroke-width="2">
+    <rect x="300" y="108" width="136" height="57" rx="11"/>
+    <rect x="447" y="108" width="136" height="57" rx="11"/>
+    <rect x="594" y="108" width="136" height="57" rx="11"/>
+    <rect x="741" y="108" width="136" height="57" rx="11"/>
+  </g>
+  <text x="368" y="144" class="barrel">A</text>
+  <text x="515" y="144" class="barrel">B</text>
+  <text x="662" y="144" class="barrel">C</text>
+  <text x="809" y="144" class="barrel">D</text>
+  <path d="M580 184 V211" stroke="#8093a7" stroke-width="2" marker-end="url(#arrow)"/>
+  <g>
+    <rect x="34" y="224" width="532" height="139" rx="15" fill="#ffffff" stroke="#aac4df" stroke-width="2"/>
+    <rect x="34" y="224" width="8" height="139" rx="4" fill="#2470b3"/>
+    <text x="61" y="255" class="label">Tiered k-way</text>
+    <text x="61" y="277" class="small">Three sources in the same ordinary stratum are sufficient.</text>
+    <rect x="61" y="296" width="236" height="46" rx="9" fill="#d9eafb"/>
+    <text x="75" y="325" class="out">Merge A + B + C</text>
+    <rect x="309" y="296" width="227" height="46" rx="9" fill="#eef2f6"/>
+    <text x="323" y="325" class="out">Retain D</text>
+  </g>
+  <g>
+    <rect x="594" y="224" width="532" height="139" rx="15" fill="#ffffff" stroke="#b3d5ce" stroke-width="2"/>
+    <rect x="594" y="224" width="8" height="139" rx="4" fill="#17836c"/>
+    <text x="621" y="255" class="label">Budgeted stratified</text>
+    <text x="621" y="277" class="small">No deletion pressure; four barrels do not exceed threshold 8.</text>
+    <rect x="621" y="296" width="475" height="46" rx="9" fill="#e0f3ed"/>
+    <text x="635" y="325" class="out">Retain A + B + C + D · no replacement</text>
+  </g>
+  <g>
+    <rect x="34" y="388" width="532" height="151" rx="15" fill="#ffffff" stroke="#d3c4e8" stroke-width="2"/>
+    <rect x="34" y="388" width="8" height="151" rx="4" fill="#7957ae"/>
+    <text x="61" y="419" class="label">Capacity k-merge</text>
+    <text x="61" y="441" class="small">All four have geometric stratum 3; overflow occurs above k.</text>
+    <rect x="61" y="462" width="236" height="50" rx="9" fill="#ebe3f7"/>
+    <text x="75" y="493" class="out">Merge A + B + C</text>
+    <rect x="309" y="462" width="227" height="50" rx="9" fill="#eef2f6"/>
+    <text x="323" y="493" class="out">Retain D</text>
+  </g>
+  <g>
+    <rect x="594" y="388" width="532" height="151" rx="15" fill="#ffffff" stroke="#eac7a2" stroke-width="2"/>
+    <rect x="594" y="388" width="8" height="151" rx="4" fill="#cf7625"/>
+    <text x="621" y="419" class="label">Galambos1998</text>
+    <text x="621" y="441" class="small">D overflows slots 4–6 and joins A in preferred slot 4.</text>
+    <rect x="621" y="462" width="238" height="50" rx="9" fill="#fff0de"/>
+    <text x="635" y="493" class="out">Merge A + D</text>
+    <rect x="871" y="462" width="225" height="50" rx="9" fill="#eef2f6"/>
+    <text x="885" y="493" class="out">Retain B + C</text>
+  </g>
+  <text x="34" y="563" class="small">Policy output is a plan. The selected sources are rewritten and published only after validation.</text>
+</svg>

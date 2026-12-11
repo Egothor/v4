@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 640" role="img" aria-labelledby="title description">
+  <title id="title">Position-level phrase and ordered proximity traces</title>
+  <desc id="description">The phrase a b a matches at bases zero and two with independent a slots. Ordered proximity a one b accepts left anchors at positions one, four, and eight; the right position six does not add a second count for left position four.</desc>
+  <defs>
+    <marker id="path-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#71809c"/>
+    </marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#273047">
+    <rect x="1" y="1" width="438" height="638" rx="10" fill="#ffffff" stroke="#d7dce8"/>
+
+    <rect x="15" y="15" width="410" height="280" rx="8" fill="#f8f6fe" stroke="#ded5f5"/>
+    <text x="29" y="42" font-size="17" font-weight="700" fill="#51369c">PHRASE · “a b a”</text>
+    <text x="29" y="65" font-size="14">Offsets 0, 1, 2 · matching bases 0 and 2</text>
+    <g stroke="#e1dbee" stroke-width="1">
+      <path d="M110 91V210M170 91V210M230 91V210M290 91V210M350 91V210"/>
+    </g>
+    <g font-size="13" text-anchor="middle" fill="#566078">
+      <text x="110" y="86">0</text><text x="170" y="86">1</text><text x="230" y="86">2</text><text x="290" y="86">3</text><text x="350" y="86">4</text>
+    </g>
+    <g font-size="15" font-weight="600">
+      <text x="30" y="120">a slot 1</text><text x="30" y="160">b</text><text x="30" y="200">a slot 2</text>
+    </g>
+    <g fill="#6b50bd" stroke="#ffffff" stroke-width="2">
+      <circle cx="110" cy="115" r="9"/><circle cx="230" cy="115" r="9"/><circle cx="350" cy="115" r="9"/>
+      <circle cx="110" cy="195" r="9"/><circle cx="230" cy="195" r="9"/><circle cx="350" cy="195" r="9"/>
+    </g>
+    <g fill="#16804a" stroke="#ffffff" stroke-width="2">
+      <circle cx="170" cy="155" r="9"/><circle cx="290" cy="155" r="9"/>
+    </g>
+    <rect x="29" y="224" width="382" height="54" rx="6" fill="#ede8fb"/>
+    <text x="42" y="246" font-size="14">Base 0: a@0 → b@1 → a@2</text>
+    <text x="42" y="266" font-size="14">Base 2: a@2 → b@3 → a@4</text>
+
+    <rect x="15" y="311" width="410" height="313" rx="8" fill="#f5f9ff" stroke="#d6e5f6"/>
+    <text x="29" y="339" font-size="17" font-weight="700" fill="#195c99">ORDERED PROXIMITY · [a 1 b]</text>
+    <text x="29" y="362" font-size="14">At most one intervening position</text>
+    <g stroke="#dbe6f3" stroke-width="1">
+      <path d="M100 388V488M130 388V488M160 388V488M190 388V488M220 388V488M250 388V488M280 388V488M310 388V488M340 388V488"/>
+    </g>
+    <g font-size="12" text-anchor="middle" fill="#566078">
+      <text x="100" y="383">1</text><text x="130" y="383">2</text><text x="160" y="383">3</text>
+      <text x="190" y="383">4</text><text x="220" y="383">5</text><text x="250" y="383">6</text>
+      <text x="280" y="383">7</text><text x="310" y="383">8</text><text x="340" y="383">9</text>
+    </g>
+    <g stroke="#71809c" stroke-width="1.7" fill="none" marker-end="url(#path-arrow)">
+      <path d="M100 410L160 468"/><path d="M190 410L220 468"/><path d="M310 410L340 468"/>
+    </g>
+    <g font-size="15" font-weight="600"><text x="35" y="421">left a</text><text x="35" y="481">right b</text></g>
+    <g fill="#195c99" stroke="#ffffff" stroke-width="2">
+      <circle cx="100" cy="408" r="9"/><circle cx="190" cy="408" r="9"/><circle cx="310" cy="408" r="9"/>
+    </g>
+    <g fill="#16804a" stroke="#ffffff" stroke-width="2">
+      <circle cx="160" cy="468" r="9"/><circle cx="220" cy="468" r="9"/><circle cx="250" cy="468" r="9"/><circle cx="340" cy="468" r="9"/>
+    </g>
+    <text x="29" y="519" font-size="14">b@6 also follows a@4, but adds no left anchor.</text>
+    <rect x="29" y="544" width="382" height="62" rx="6" fill="#e6f0fb"/>
+    <text x="42" y="569" font-size="14">Distance 1 → 3 qualifying left anchors</text>
+    <text x="42" y="590" font-size="14">Distance 0 → 2 qualifying left anchors</text>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 400" role="img" aria-labelledby="title description">
+  <title id="title">Character-set evidence and source admission</title>
+  <desc id="description">A left-to-right flow starts with raw bytes, then a charset candidate tracker, then a separate caller or route policy. The policy may reject the source with a bounded diagnostic or select a decoder. Accepted text passes through extraction and the configured analyzer to published term evidence.</desc>
+  <defs>
+    <linearGradient id="ground" x2="1" y2="1"><stop stop-color="#f7fbff"/><stop offset="1" stop-color="#edf7f4"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#526b83"/></marker>
+    <style>
+      .title{font:700 29px system-ui,sans-serif;fill:#12314d}
+      .sub{font:17px system-ui,sans-serif;fill:#49657c}
+      .head{font:700 21px system-ui,sans-serif;fill:#12314d}
+      .body{font:17px system-ui,sans-serif;fill:#395467}
+      .small{font:700 15px system-ui,sans-serif;fill:#557184;letter-spacing:1px}
+      .edge{fill:none;stroke:#526b83;stroke-width:3;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="1118" height="398" rx="22" fill="url(#ground)" stroke="#d7e5ec" stroke-width="2"/>
+  <text x="34" y="53" class="title">From bytes to admitted terms</text>
+  <text x="35" y="83" class="sub">The detector supplies evidence; route policy decides whether and how to decode.</text>
+
+  <rect x="34" y="140" width="172" height="130" rx="14" fill="#e9f1fb" stroke="#9abce0" stroke-width="2"/>
+  <text x="55" y="168" class="small">INPUT</text>
+  <text x="55" y="205" class="head">Raw bytes</text>
+  <text x="55" y="239" class="body">Bounded source</text>
+
+  <path d="M207 205H247" class="edge"/>
+  <rect x="250" y="140" width="230" height="130" rx="14" fill="#eeeafd" stroke="#b3a5e6" stroke-width="2"/>
+  <text x="270" y="168" class="small">EVIDENCE</text>
+  <text x="270" y="205" class="head">Candidate tracker</text>
+  <text x="270" y="239" class="body">Viability · scores</text>
+
+  <path d="M481 205H520" class="edge"/>
+  <rect x="523" y="140" width="250" height="130" rx="14" fill="#fff3dd" stroke="#e5b866" stroke-width="2"/>
+  <text x="545" y="168" class="small">DECISION</text>
+  <text x="545" y="205" class="head">Caller or route policy</text>
+  <text x="545" y="239" class="body">BOM · declaration · limits</text>
+
+  <path d="M774 205H810" class="edge"/>
+  <rect x="814" y="140" width="272" height="130" rx="14" fill="#e5f6ef" stroke="#7abda0" stroke-width="2"/>
+  <text x="835" y="168" class="small">ACCEPTED PATH</text>
+  <text x="835" y="204" class="head">Decode and extract</text>
+  <text x="835" y="238" class="body">Analyze → publish terms</text>
+
+  <path d="M648 272V308H698" class="edge"/>
+  <rect x="704" y="293" width="382" height="67" rx="12" fill="#fff0ee" stroke="#dd9b92" stroke-width="2"/>
+  <text x="725" y="321" class="small">REJECTED PATH</text>
+  <text x="725" y="346" class="body">Safe status and bounded diagnostic</text>
+</svg>

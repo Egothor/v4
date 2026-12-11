@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" viewBox="0 0 800 390" role="img" aria-labelledby="title desc">
+  <title id="title">Source-key lookup through a source-store catalog generation</title>
+  <desc id="desc">The canonical source key selects a source-key leaf by domain-separated hash. The current pointer selects a generation root and directory page. Item, version, and file records select one sealed segment record; the returned bytes are fingerprint checked.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#53728f"/></marker>
+    <style>
+      .bg{fill:#f4f7fb}.panel{fill:#fff;stroke:#c8d7e8;stroke-width:2}.blue{fill:#e9f2ff;stroke:#8db6ec}.teal{fill:#e7f7f5;stroke:#80c8bd}.amber{fill:#fff5e3;stroke:#e6be72}.line{stroke:#53728f;stroke-width:2.5;fill:none;marker-end:url(#arrow)}.label{font:700 19px system-ui,sans-serif;fill:#17324e}.body{font:16px system-ui,sans-serif;fill:#405b72}.tag{font:700 12px system-ui,sans-serif;letter-spacing:1px;fill:#2c607f}
+    </style>
+  </defs>
+  <rect class="bg" x="0" y="0" width="800" height="390" rx="20"/>
+  <text class="tag" x="25" y="37">SOURCE IDENTITY</text><text class="tag" x="292" y="37">CATALOG GENERATION</text><text class="tag" x="557" y="37">DIRECTORY</text>
+  <rect class="panel blue" x="25" y="60" width="235" height="120" rx="14"/>
+  <text class="label" x="42" y="93">Canonical key</text><text class="body" x="42" y="123">Hash selects bucket;</text><text class="body" x="42" y="149">bytes confirm identity.</text>
+  <path class="line" d="M260 120H285"/>
+  <rect class="panel" x="285" y="60" width="235" height="120" rx="14"/>
+  <text class="label" x="302" y="93">current → root</text><text class="body" x="302" y="123">Pointer selects one</text><text class="body" x="302" y="149">immutable generation.</text>
+  <path class="line" d="M520 120H545"/>
+  <rect class="panel teal" x="545" y="60" width="230" height="120" rx="14"/>
+  <text class="label" x="562" y="93">Directory → leaf</text><text class="body" x="562" y="123">Kind, bucket, slot,</text><text class="body" x="562" y="149">then overflow chain.</text>
+  <path class="line" d="M660 180V220H405V240"/>
+  <rect class="panel amber" x="285" y="240" width="235" height="120" rx="14"/>
+  <text class="label" x="302" y="273">Item → version</text><text class="body" x="302" y="303">File record selects</text><text class="body" x="302" y="329">segment and ordinal.</text>
+  <path class="line" d="M285 300H260"/>
+  <rect class="panel teal" x="25" y="240" width="235" height="120" rx="14"/>
+  <text class="label" x="42" y="273">Sealed segment</text><text class="body" x="42" y="303">Read selected bytes;</text><text class="body" x="42" y="329">verify SHA-256.</text>
+  <text class="body" x="558" y="276">Catalog fingerprints</text><text class="body" x="558" y="303">bind roots and pages.</text>
+</svg>

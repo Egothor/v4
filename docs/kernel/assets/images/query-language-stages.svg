@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="270" viewBox="0 0 800 270" role="img" aria-labelledby="title desc">
+  <title id="title">Four query-string processing boundaries</title>
+  <desc id="desc">Bounded syntax parsing yields an immutable AST with source spans; binding resolves fields and analyzers; execution pins one manifest and reads postings, live-document state and positions; collection returns a ranked result and diagnostics. Recovered unsafe syntax can be rejected between parsing and binding.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5 0 10Z" fill="#5b7188"/></marker>
+    <style>.bg{fill:#f4f7fb}.panel{stroke-width:2}.blue{fill:#eaf2ff;stroke:#8ab2e7}.teal{fill:#e5f6f1;stroke:#78c6b3}.amber{fill:#fff4de;stroke:#dfbb73}.purple{fill:#f2ecff;stroke:#b9a2df}.line{stroke:#5b7188;stroke-width:2.5;fill:none;marker-end:url(#arrow)}.label{font:700 19px system-ui,sans-serif;fill:#17324e}.body{font:15px system-ui,sans-serif;fill:#405b72}.tag{font:700 12px system-ui,sans-serif;letter-spacing:1px;fill:#2c607f}</style>
+  </defs>
+  <rect class="bg" width="800" height="270" rx="18"/>
+  <text class="tag" x="25" y="39">QUERY STRING → SEARCH RESULT</text>
+  <rect class="panel blue" x="25" y="63" width="170" height="127" rx="13"/>
+  <rect class="panel teal" x="225" y="63" width="170" height="127" rx="13"/>
+  <rect class="panel amber" x="425" y="63" width="170" height="127" rx="13"/>
+  <rect class="panel purple" x="625" y="63" width="150" height="127" rx="13"/>
+  <path class="line" d="M195 126H225M395 126H425M595 126H625"/>
+  <text class="label" x="42" y="98">Parse</text><text class="body" x="42" y="128">AST + spans</text><text class="body" x="42" y="154">bounded syntax</text>
+  <text class="label" x="242" y="98">Bind</text><text class="body" x="242" y="128">fields + analyzer</text><text class="body" x="242" y="154">capability checks</text>
+  <text class="label" x="442" y="98">Execute</text><text class="body" x="442" y="128">pinned barrels</text><text class="body" x="442" y="154">liveDocs + positions</text>
+  <text class="label" x="642" y="98">Collect</text><text class="body" x="642" y="128">ranked window</text><text class="body" x="642" y="154">+ diagnostics</text>
+  <text class="body" x="25" y="231">A recovered AST can be rejected before binding or execution when recovery changes query meaning.</text>
+</svg>

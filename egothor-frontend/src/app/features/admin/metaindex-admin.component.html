@@ -1,0 +1,147 @@
+<!--
+  BSD 4-Clause License
+
+  Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+  LinkedIn: https://www.linkedin.com/in/leo-galambos/
+  All rights reserved.
+
+  Redistribution and use in source and binary forms, with or without
+  modification, are permitted provided that the following conditions are met:
+
+  1. Redistributions of source code must retain the above copyright notice, this
+     list of conditions and the following disclaimer.
+
+  2. Redistributions in binary form must reproduce the above copyright notice,
+     this list of conditions and the following disclaimer in the documentation
+     and/or other materials provided with the distribution.
+
+  3. All advertising materials mentioning features or use of this software must
+     display the following acknowledgement:
+     This product includes software developed by Leo Galambos.
+
+  4. Neither the name of the copyright holder nor the names of contributors may
+     be used to endorse or promote products derived from this software without
+     specific prior written permission.
+
+  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+  FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+  DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+  SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+  CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+  OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+  OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+-->
+
+<section class="metaindex-admin" aria-labelledby="admin-content-title">
+  <h2 id="admin-content-title">{{ 'admin.meta.title' | egothorTranslate }}</h2>
+  <p>{{ 'admin.meta.summary' | egothorTranslate }}</p>
+
+  <button type="button" (click)="reload()" [disabled]="loading || saving">
+    {{ 'admin.meta.reload' | egothorTranslate }}
+  </button>
+  @if (notice !== 'none') {
+    <p role="status" aria-live="polite">
+      @switch (notice) {
+        @case ('success') { {{ 'admin.meta.success' | egothorTranslate }} }
+        @case ('reload') { {{ 'admin.meta.stale' | egothorTranslate }} }
+        @case ('invalid') { {{ 'admin.meta.invalid' | egothorTranslate }} }
+        @default { {{ 'admin.meta.unavailable' | egothorTranslate }} }
+      }
+    </p>
+  }
+
+  <section aria-label="Metaindex definitions">
+    <h3>{{ 'admin.meta.groups' | egothorTranslate }}</h3>
+    @if (groups.length === 0) {
+      <p>{{ 'admin.meta.empty' | egothorTranslate }}</p>
+    }
+    @for (group of groups; track group.id) {
+      <button type="button" (click)="open(group.id)" [disabled]="saving">
+        {{ group.name }}
+      </button>
+    }
+  </section>
+
+  <section aria-label="Create metaindex">
+    <h3>{{ 'admin.meta.create' | egothorTranslate }}</h3>
+    <label>{{ 'admin.meta.id' | egothorTranslate }}
+      <input [(ngModel)]="createId" maxlength="64" autocomplete="off">
+    </label>
+    <label>{{ 'admin.meta.name' | egothorTranslate }}
+      <input [(ngModel)]="createName" maxlength="256" autocomplete="off">
+    </label>
+    <label>{{ 'admin.meta.description' | egothorTranslate }}
+      <input [(ngModel)]="createDescription" maxlength="1024" autocomplete="off">
+    </label>
+    <label>{{ 'admin.meta.prefetch' | egothorTranslate }}
+      <input type="number" [(ngModel)]="createPrefetchPages" min="1" max="10" step="1">
+    </label>
+    <button type="button" (click)="create()" [disabled]="saving">
+      {{ 'admin.meta.create' | egothorTranslate }}
+    </button>
+  </section>
+
+  @if (selected; as group) {
+    <section aria-label="Edit metaindex">
+      <h3>{{ group.name }}</h3>
+      <label>{{ 'admin.meta.name' | egothorTranslate }}
+        <input [(ngModel)]="editName" maxlength="256">
+      </label>
+      <label>{{ 'admin.meta.description' | egothorTranslate }}
+        <input [(ngModel)]="editDescription" maxlength="1024">
+      </label>
+      <label>{{ 'admin.meta.prefetch' | egothorTranslate }}
+        <input type="number" [(ngModel)]="editPrefetchPages" min="1" max="10" step="1">
+      </label>
+      <button type="button" (click)="saveDetails()" [disabled]="saving">
+        {{ 'admin.meta.save' | egothorTranslate }}
+      </button>
+
+      <h4>{{ 'admin.meta.members' | egothorTranslate }}</h4>
+      @if (group.members.length === 0) {
+        <p>{{ 'admin.meta.noMembers' | egothorTranslate }}</p>
+      }
+      @for (member of group.members; track member.physicalIndexId) {
+        <div>
+          <span>{{ member.displayName }}</span>
+          <label>{{ 'admin.meta.weight' | egothorTranslate }}
+            <input [(ngModel)]="memberWeights[member.physicalIndexId]" inputmode="decimal">
+          </label>
+          <button type="button" (click)="updateWeight(member.physicalIndexId)" [disabled]="saving">
+            {{ 'admin.meta.saveWeight' | egothorTranslate }}
+          </button>
+          <button type="button" (click)="removeMember(member.physicalIndexId)" [disabled]="saving">
+            {{ 'admin.meta.removeMember' | egothorTranslate }}
+          </button>
+        </div>
+      }
+
+      <label>{{ 'admin.meta.addMember' | egothorTranslate }}
+        <select [(ngModel)]="memberId">
+          <option value="">{{ 'admin.meta.selectCandidate' | egothorTranslate }}</option>
+          @for (candidate of availableCandidates(); track candidate.indexId) {
+            <option [value]="candidate.indexId">{{ candidate.displayName }}</option>
+          }
+        </select>
+      </label>
+      <label>{{ 'admin.meta.weight' | egothorTranslate }}
+        <input [(ngModel)]="memberWeight" inputmode="decimal">
+      </label>
+      <button type="button" (click)="addMember()" [disabled]="saving || !canAddMember()">
+        {{ 'admin.meta.addMember' | egothorTranslate }}
+      </button>
+
+      <p>{{ 'admin.meta.deleteWarning' | egothorTranslate }}</p>
+      <label>
+        <input type="checkbox" [(ngModel)]="confirmDefinitionOnly">
+        {{ 'admin.meta.confirmDelete' | egothorTranslate }}
+      </label>
+      <button type="button" (click)="deleteDefinition()" [disabled]="saving || !confirmDefinitionOnly">
+        {{ 'admin.meta.delete' | egothorTranslate }}
+      </button>
+    </section>
+  }
+</section>

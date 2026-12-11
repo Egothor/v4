@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="336" viewBox="0 0 700 336" role="img" aria-labelledby="title description">
+  <title id="title">Observed alpha position lanes under optimized mixed and external-only G5 profiles</title>
+  <desc id="description">The mixed position lane has selector 03, two inline records of 01 00, and an external reference to offset 128. The external lane has first offset 130 followed by 2 and 2, reaching records at offsets 130, 132, and 134.</desc>
+  <rect x="1" y="1" width="698" height="334" rx="18" fill="#f8fafc" stroke="#d4ddea" stroke-width="2"/>
+  <g font-family="system-ui, sans-serif" fill="#152943">
+    <text x="30" y="43" font-size="25" font-weight="650">Observed alpha position lane</text>
+    <text x="30" y="82" font-size="21" font-weight="650">Optimized mixed · mode 3</text>
+    <g>
+      <rect x="30" y="99" width="83" height="51" rx="8" fill="#dbe4fa"/>
+      <rect x="121" y="99" width="113" height="51" rx="8" fill="#d8efe8"/>
+      <rect x="242" y="99" width="113" height="51" rx="8" fill="#d8efe8"/>
+      <rect x="363" y="99" width="307" height="51" rx="8" fill="#f2e7d0"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="24" font-weight="650" text-anchor="middle">
+      <text x="71" y="133">03</text><text x="177" y="133">01 00</text>
+      <text x="298" y="133">01 00</text><text x="516" y="133">80 00 00 00</text>
+    </g>
+    <g font-size="17" text-anchor="middle">
+      <text x="71" y="177">Selector</text><text x="177" y="177">Inline doc 0</text>
+      <text x="298" y="177">Inline doc 1</text><text x="516" y="177">Doc 2 → .gdbpos at 128</text>
+    </g>
+    <text x="30" y="225" font-size="21" font-weight="650">External only · mode 2</text>
+    <g>
+      <rect x="30" y="242" width="204" height="51" rx="8" fill="#f2e7d0"/>
+      <rect x="242" y="242" width="210" height="51" rx="8" fill="#f2e7d0"/>
+      <rect x="460" y="242" width="210" height="51" rx="8" fill="#f2e7d0"/>
+    </g>
+    <g font-family="ui-monospace, monospace" font-size="24" font-weight="650" text-anchor="middle">
+      <text x="132" y="276">82 01</text><text x="347" y="276">02</text><text x="565" y="276">02</text>
+    </g>
+    <g font-size="17" text-anchor="middle">
+      <text x="132" y="319">Doc 0 → offset 130</text><text x="347" y="319">Doc 1 → offset 132</text>
+      <text x="565" y="319">Doc 2 → offset 134</text>
+    </g>
+  </g>
+</svg>

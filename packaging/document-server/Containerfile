@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+
+ARG EGOTHOR_JDK_IMAGE=docker.io/library/eclipse-temurin:25-jdk
+ARG EGOTHOR_JRE_IMAGE=docker.io/library/eclipse-temurin:25-jre
+
+FROM ${EGOTHOR_JDK_IMAGE} AS build
+WORKDIR /workspace
+COPY . .
+RUN ./gradlew --no-daemon :egothor-document-server:installDist
+
+FROM ${EGOTHOR_JRE_IMAGE}
+
+LABEL org.opencontainers.image.title="EGOTHOR document server"
+LABEL org.opencontainers.image.description="Separate EGOTHOR document-server daemon container packaging"
+
+RUN groupadd --system --gid 10001 egothor \
+    && useradd --system --uid 10001 --gid egothor --home-dir /nonexistent --shell /usr/sbin/nologin egothor \
+    && mkdir -p /opt/egothor \
+        /etc/egothor \
+        /var/lib/egothor-document-server \
+        /var/lib/egothor-document-server-verification \
+        /var/log/egothor-document-server \
+    && chown -R egothor:egothor \
+        /var/lib/egothor-document-server \
+        /var/lib/egothor-document-server-verification \
+        /var/log/egothor-document-server
+
+COPY --from=build /workspace/egothor-document-server/build/install/egothor-document-server/ /opt/egothor/
+
+RUN chown -R root:root /opt/egothor /etc/egothor \
+    && chmod -R go-w /opt/egothor /etc/egothor
+
+USER 10001:10001
+WORKDIR /var/lib/egothor-document-server
+
+EXPOSE 8081
+VOLUME ["/var/lib/egothor-document-server", "/var/log/egothor-document-server"]
+
+ENTRYPOINT ["/opt/egothor/bin/egothor-document-server"]
+CMD ["--config", "/etc/egothor/document-server.properties", "--daemon"]

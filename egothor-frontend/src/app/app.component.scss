@@ -1,0 +1,452 @@
+/* *****************************************************************************
+ * BSD 4-Clause License
+ *
+ * Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+ * LinkedIn: https://www.linkedin.com/in/leo-galambos/
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * 3. All advertising materials mentioning features or use of this software must
+ *    display the following acknowledgement:
+ *    This product includes software developed by Leo Galambos.
+ *
+ * 4. Neither the name of the copyright holder nor the names of contributors may
+ *    be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *****************************************************************************/
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--egothor-color-primary-strong);
+  transform: translateY(-150%);
+}
+
+.skip-link:focus-visible {
+  outline: 3px solid #fff;
+  transform: translateY(0);
+}
+
+.app-toolbar {
+  display: flex;
+  position: relative;
+  align-items: center;
+  min-height: 64px;
+  gap: 24px;
+  padding: 0 32px;
+  color: var(--egothor-color-ink);
+  background: var(--egothor-color-surface);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.brand-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.primary-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+}
+
+egothor-language-selector {
+  flex: 0 0 auto;
+}
+
+.account-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-button {
+  display: grid;
+  min-width: 0;
+  max-width: 260px;
+  min-height: 40px;
+  padding: 4px 14px;
+  border: 1px solid rgba(35, 92, 150, 0.24);
+  border-radius: 999px;
+  color: var(--egothor-color-primary-strong);
+  background: rgba(35, 92, 150, 0.06);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.account-button:hover,
+.account-button:focus-visible {
+  border-color: var(--egothor-color-primary-strong);
+  outline: 3px solid rgba(18, 58, 97, 0.18);
+}
+
+.account-button__primary,
+.account-button__secondary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-button__primary {
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.account-button__secondary {
+  color: var(--egothor-color-muted);
+  font-size: 0.76rem;
+}
+
+.account-panel {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 10px);
+  right: 0;
+  display: grid;
+  width: min(340px, calc(100vw - 32px));
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--egothor-color-border);
+  border-radius: var(--egothor-radius);
+  background: var(--egothor-color-surface);
+  box-shadow: 0 16px 36px rgba(23, 32, 51, 0.16);
+}
+
+.account-panel p {
+  margin: 4px 0 0;
+  color: var(--egothor-color-muted);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.account-panel__label {
+  margin: 0;
+  color: var(--egothor-color-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.account-panel .account-panel__primary {
+  color: var(--egothor-color-ink);
+  font-weight: 700;
+}
+
+.account-panel__action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 1px solid var(--egothor-color-border);
+  border-radius: 4px;
+  color: var(--egothor-color-primary-strong);
+  background: var(--egothor-color-surface);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.account-panel__action:hover:not(:disabled),
+.account-panel__action:focus-visible {
+  background: rgba(35, 92, 150, 0.08);
+  outline: 3px solid rgba(18, 58, 97, 0.18);
+}
+
+.account-panel__action:disabled {
+  color: var(--egothor-color-muted);
+  cursor: default;
+}
+
+.account-panel__hint {
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: var(--egothor-color-panel);
+}
+
+.shell-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--egothor-color-ink);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.shell-button:hover:not(:disabled),
+.shell-button:focus-visible {
+  background: rgba(35, 92, 150, 0.08);
+  outline: none;
+}
+
+.shell-button:focus-visible {
+  border-color: var(--egothor-color-primary-strong);
+}
+
+.shell-button:disabled {
+  color: var(--egothor-color-muted);
+  cursor: default;
+}
+
+.shell-button--secondary {
+  border-color: var(--egothor-color-border);
+  background: var(--egothor-color-surface);
+}
+
+.active-link {
+  color: var(--egothor-color-primary-strong);
+  background: rgba(35, 92, 150, 0.08);
+}
+
+.app-divider {
+  height: 1px;
+  background: var(--egothor-color-border);
+}
+
+.admin-route-loading,
+.admin-route-error {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: var(--egothor-shell-max-width);
+  margin: 0 auto;
+  padding: 14px 32px;
+  color: var(--egothor-color-ink);
+  background: var(--egothor-color-surface-muted);
+}
+
+.admin-route-loading__bar {
+  position: relative;
+  overflow: hidden;
+  flex: 1 1 240px;
+  height: 4px;
+  max-width: 360px;
+  border-radius: 2px;
+  background: rgba(35, 92, 150, 0.16);
+}
+
+.admin-route-loading__bar::after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 45%;
+  content: "";
+  background: var(--egothor-color-primary-strong);
+  animation: admin-route-loading 1.2s ease-in-out infinite;
+}
+
+.admin-route-loading span,
+.admin-route-error span {
+  font-size: 0.92rem;
+}
+
+.admin-route-error {
+  justify-content: space-between;
+}
+
+.app-main {
+  max-width: var(--egothor-shell-max-width);
+  margin: 0 auto;
+  padding: var(--egothor-space-page);
+}
+
+.app-main--admin {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding: 12px clamp(12px, 1.5vw, 24px);
+}
+
+.app-main--results {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  padding-right: var(--egothor-space-page);
+  padding-left: var(--egothor-space-page);
+}
+
+.privacy-notice {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 64px 0 0;
+  padding: 24px var(--egothor-space-page) 28px;
+  border-top: 1px solid var(--egothor-color-border);
+  background: rgba(248, 250, 252, 0.72);
+  color: var(--egothor-color-muted);
+}
+
+.privacy-notice h2 {
+  max-width: var(--egothor-shell-max-width);
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  letter-spacing: 0;
+}
+
+.privacy-notice p {
+  max-width: 860px;
+  margin: 4px 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.privacy-notice--admin {
+  margin-top: 20px;
+  padding-right: clamp(12px, 1.5vw, 24px);
+  padding-left: clamp(12px, 1.5vw, 24px);
+}
+
+.privacy-notice__deployment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.privacy-notice__deployment strong {
+  color: var(--egothor-color-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .app-toolbar {
+    flex-wrap: wrap;
+    align-items: center;
+    height: auto;
+    padding: 12px 16px;
+  }
+
+  .primary-nav {
+    order: 3;
+    width: 100%;
+  }
+
+  egothor-language-selector {
+    order: 2;
+  }
+
+  .account-menu {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .account-button {
+    max-width: min(220px, 52vw);
+  }
+
+  .app-toolbar--admin {
+    gap: 4px 8px;
+    padding: 6px 8px;
+  }
+
+  .app-toolbar--admin .brand {
+    gap: 6px;
+  }
+
+  .app-toolbar--admin .brand-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .app-toolbar--admin .brand-text {
+    font-size: 1rem;
+  }
+
+  .app-toolbar--admin .primary-nav {
+    display: none;
+  }
+
+  .app-toolbar--admin .account-button {
+    min-height: 44px;
+  }
+
+  .app-main {
+    padding: 20px 16px;
+  }
+
+  .app-main--admin {
+    padding: 8px;
+  }
+
+  .app-main--results {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .privacy-notice {
+    margin-top: 44px;
+    padding: 20px 16px 24px;
+  }
+
+  .admin-route-loading,
+  .admin-route-error {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 14px 16px;
+  }
+
+  .admin-route-loading__bar {
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@keyframes admin-route-loading {
+  0% {
+    transform: translateX(0);
+  }
+
+  100% {
+    transform: translateX(320%);
+  }
+}

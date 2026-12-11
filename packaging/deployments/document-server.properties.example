@@ -1,0 +1,29 @@
+# EGOTHOR document-server configuration for the K11m1 compose skeleton.
+# Values are container-internal examples only. Do not store secrets, bearer values, private signing
+# keys, or local machine-specific paths in this file.
+
+server.bindHost=0.0.0.0
+server.port=8081
+
+document-server.verification-material.path=/var/lib/egothor-document-server-verification/public-verification.json
+document-server.verification-material.sourceKind=SERVER_EXPORTED
+# Token-protected document-server routes require this public descriptor to be available before
+# readiness succeeds.
+document-server.verification-material.wait.enabled=true
+document-server.verification-material.wait.maximumAttempts=8
+document-server.verification-material.wait.initialDelayMillis=100
+document-server.verification-material.wait.maximumDelayMillis=2000
+
+document-server.issuer=egothor-server
+document-server.audience=egothor-document-server
+
+document-server.source-key.routes.enabled=true
+document-server.source-key.storage.root=/var/lib/egothor-document-server/source-store
+document-server.source-key.domainId=default
+document-server.source-key.policyFingerprint=sha256:8874e7485b288a99a3b67f1af7381b7275471dfa78675c0c9e97a4a859916af4
+document-server.source-key.audit.path=/var/log/egothor-document-server/document-server-audit.jsonl
+document-server.source-key.limits.maxPayloadBytes=1048576
+document-server.source-key.limits.maxVersionCount=64
+document-server.source-key.limits.maxSnippetTokens=16
+document-server.source-key.token.requiredClearanceRank=0
+document-server.source-key.token.requiredIntegrityRank=0

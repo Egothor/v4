@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="580" viewBox="0 0 1180 580" role="img" aria-labelledby="title description">
+  <title id="title">G5 posting evidence and query paths</title>
+  <desc id="description">A term-owned G5 logical page has document ID, occurrence count, and optional inline-position or external-reference lanes. Membership queries use document IDs; phrase queries verify candidate positions; ranked queries combine counts with statistics.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M1 1l8 4-8 4z" fill="#8099ab"/>
+    </marker>
+  </defs>
+  <rect width="1180" height="580" rx="18" fill="#f3f7fb"/>
+  <g font-family="Inter, Segoe UI, sans-serif">
+    <text x="34" y="46" fill="#193951" font-size="24" font-weight="700">One term-owned logical page, three query needs</text>
+    <text x="34" y="70" fill="#4a6478" font-size="14">Explicit lane boundaries let the query use the evidence it needs.</text>
+
+    <rect x="34" y="96" width="1112" height="61" rx="9" fill="#243f58"/>
+    <text x="54" y="122" fill="#ffffff" font-size="15" font-weight="700">SLICE_DIRECTORY · 112-byte descriptor</text>
+    <text x="54" y="145" fill="#d2e3ef" font-size="13">FieldTermKey owner · codec · first/last localDocId · posting count · payload and lane offsets</text>
+
+    <rect x="34" y="176" width="1112" height="113" rx="10" fill="#ffffff" stroke="#bad0df" stroke-width="2"/>
+    <text x="54" y="202" fill="#435e72" font-size="14" font-weight="700">PAYLOAD · compact bytes of this logical page</text>
+    <rect x="54" y="216" width="326" height="51" rx="7" fill="#d9eafa" stroke="#6b9dc7"/>
+    <text x="72" y="247" fill="#174d7b" font-size="16" font-weight="700">Document-ID lane</text>
+    <rect x="394" y="216" width="326" height="51" rx="7" fill="#ffedce" stroke="#dfaf54"/>
+    <text x="412" y="247" fill="#77511d" font-size="16" font-weight="700">Occurrence-count lane</text>
+    <rect x="734" y="216" width="392" height="51" rx="7" fill="#d9f0e9" stroke="#6eac98"/>
+    <text x="752" y="247" fill="#166951" font-size="16" font-weight="700">Positions inline or external references</text>
+    <text x="817" y="307" fill="#4b6d62" font-size="12">Eligible short records stay here; others point to .gdbpos.</text>
+
+    <path d="M590 289v34H209m381 0h383" fill="none" stroke="#8099ab" stroke-width="3"/>
+    <path d="M209 323v30" fill="none" stroke="#8099ab" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M574 323v30" fill="none" stroke="#8099ab" stroke-width="3" marker-end="url(#arrow)"/>
+    <path d="M973 323v30" fill="none" stroke="#8099ab" stroke-width="3" marker-end="url(#arrow)"/>
+
+    <rect x="34" y="355" width="350" height="167" rx="11" fill="#e7f1fb" stroke="#a8c9e6" stroke-width="2"/>
+    <text x="54" y="388" fill="#174d7b" font-size="19" font-weight="700">Membership</text>
+    <text x="54" y="419" fill="#355269" font-size="15">Exact and Boolean candidates</text>
+    <text x="54" y="446" fill="#355269" font-size="14">Align IDs → enforce liveDocs</text>
+    <text x="54" y="475" fill="#577084" font-size="13">No positional verification or</text>
+    <text x="54" y="495" fill="#577084" font-size="13">ranking arithmetic required.</text>
+
+    <rect x="399" y="355" width="350" height="167" rx="11" fill="#fff3df" stroke="#e4c080" stroke-width="2"/>
+    <text x="419" y="388" fill="#77511d" font-size="19" font-weight="700">Ranked retrieval</text>
+    <text x="419" y="419" fill="#5c4c36" font-size="15">Ordinary scored term queries</text>
+    <text x="419" y="446" fill="#5c4c36" font-size="14">IDs + counts + statistics → top-k</text>
+    <text x="419" y="475" fill="#75644c" font-size="13">Scores are calculated for the</text>
+    <text x="419" y="495" fill="#75644c" font-size="13">selected query and model.</text>
+
+    <rect x="764" y="355" width="382" height="167" rx="11" fill="#e4f3ec" stroke="#a2cdb8" stroke-width="2"/>
+    <text x="784" y="388" fill="#166951" font-size="19" font-weight="700">Phrase and proximity</text>
+    <text x="784" y="419" fill="#3c6357" font-size="15">Align IDs, then verify positions</text>
+    <text x="784" y="446" fill="#3c6357" font-size="14">Inline: same logical-page payload</text>
+    <text x="784" y="475" fill="#5b7d70" font-size="13">External: follow .gdbpos reference</text>
+    <text x="784" y="495" fill="#5b7d70" font-size="13">for the candidate posting.</text>
+
+    <text x="34" y="554" fill="#637b8d" font-size="13">Descriptor and payload are separate file regions; the 4 KiB page target is a packing budget, not a padded disk block.</text>
+  </g>
+</svg>

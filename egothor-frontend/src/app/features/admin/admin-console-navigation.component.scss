@@ -1,0 +1,162 @@
+/* *****************************************************************************
+ * BSD 4-Clause License
+ *
+ * Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+ * LinkedIn: https://www.linkedin.com/in/leo-galambos/
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * 3. All advertising materials mentioning features or use of this software must
+ *    display the following acknowledgement:
+ *    This product includes software developed by Leo Galambos.
+ *
+ * 4. Neither the name of the copyright holder nor the names of contributors may
+ *    be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *****************************************************************************/
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.mobile-nav-toggle {
+  display: none;
+}
+
+.console-nav {
+  display: grid;
+  position: sticky;
+  top: 16px;
+  gap: 5px;
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid #d5deeb;
+  border-radius: var(--egothor-radius);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  box-shadow: 0 3px 12px rgba(20, 38, 73, 0.04);
+}
+
+.nav-group {
+  display: grid;
+  gap: 3px;
+}
+
+.nav-group-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 32px;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #53647c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nav-group-toggle:focus-visible {
+  outline: 3px solid rgba(18, 58, 97, 0.42);
+  outline-offset: 3px;
+}
+
+.nav-group-count {
+  min-width: 2ch;
+  color: var(--egothor-color-muted);
+  font-weight: 600;
+  text-align: right;
+}
+
+.nav-items {
+  display: grid;
+  gap: 2px;
+}
+
+.nav-items a,
+.nav-item--disabled {
+  display: flex;
+  justify-content: flex-start;
+  min-height: 36px;
+  align-items: center;
+  padding-right: 10px;
+  padding-left: 10px;
+  border-radius: 6px;
+  color: var(--egothor-color-ink);
+  text-align: left;
+}
+
+.nav-item--disabled {
+  color: var(--egothor-color-muted);
+  opacity: 0.64;
+}
+
+.nav-items .selected {
+  color: #0756a3;
+  background: #e8f1fb;
+  box-shadow: inset 3px 0 0 #0b67c2;
+}
+
+@media (max-width: 860px) {
+  .mobile-nav-toggle {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--egothor-color-border);
+    border-radius: var(--egothor-radius);
+    background: var(--egothor-color-surface);
+    color: var(--egothor-color-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .mobile-nav-toggle span {
+    color: var(--egothor-color-muted);
+    font-size: 0.78rem;
+  }
+
+  .console-nav {
+    display: none;
+    position: static;
+    max-height: min(65vh, 520px);
+  }
+
+  .console-nav--open {
+    display: grid;
+  }
+
+  .nav-items a,
+  .nav-item--disabled,
+  .nav-group-toggle {
+    min-height: 44px;
+  }
+}

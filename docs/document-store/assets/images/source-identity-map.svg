@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 350" role="img" aria-labelledby="title desc">
+  <title id="title">Source-key lookup and version selection</title>
+  <desc id="desc">The domain and exact source-key bytes feed a hash-selected collision chain. An exact-byte match resolves one internal stored item, which has a current and retained item version. Each version selects a file version in a sealed segment.</desc>
+  <defs>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8f6ff"/>
+      <stop offset="1" stop-color="#eee9fb"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9Z" fill="#6e5b9e"/>
+    </marker>
+    <style>
+      .box{fill:url(#card);stroke:#9373d2;stroke-width:1.6}
+      .version{fill:#fff;stroke:#9373d2;stroke-width:1.6}
+      .segment{fill:#eaf1ff;stroke:#6488bd;stroke-width:1.6}
+      .line{fill:none;stroke:#6e5b9e;stroke-width:2;marker-end:url(#arrow)}
+      .branch{fill:none;stroke:#6e5b9e;stroke-width:2}
+      .title{font:600 16px system-ui,sans-serif;fill:#28334d}
+      .detail{font:13px system-ui,sans-serif;fill:#42506a}
+      .tag{font:600 12px system-ui,sans-serif;fill:#66518f;letter-spacing:.04em}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="898" height="348" rx="16" fill="#fbfaff" stroke="#e1d8f4"/>
+  <text x="24" y="27" class="tag">LOOKUP</text>
+  <rect x="24" y="40" width="248" height="75" rx="10" class="box"/>
+  <text x="148" y="70" text-anchor="middle" class="title">Domain + source key</text>
+  <text x="148" y="94" text-anchor="middle" class="detail">Exact canonical UTF-8 bytes</text>
+  <rect x="326" y="40" width="248" height="75" rx="10" class="box"/>
+  <text x="450" y="70" text-anchor="middle" class="title">SHA-256 lookup</text>
+  <text x="450" y="94" text-anchor="middle" class="detail">Hash slot · collision chain</text>
+  <rect x="628" y="40" width="248" height="75" rx="10" class="box"/>
+  <text x="752" y="70" text-anchor="middle" class="title">Stored item ID</text>
+  <text x="752" y="94" text-anchor="middle" class="detail">Resolved by exact-byte equality</text>
+  <path d="M272 78H321" class="line"/>
+  <path d="M574 78H623" class="line"/>
+  <text x="24" y="161" class="tag">VERSION SELECTION</text>
+  <path d="M752 115V147H450" class="branch"/>
+  <path d="M450 147V172H267" class="branch"/>
+  <path d="M450 147V172H633" class="branch"/>
+  <path d="M267 172V181" class="line"/>
+  <path d="M633 172V181" class="line"/>
+  <rect x="122" y="187" width="290" height="67" rx="10" class="version"/>
+  <text x="267" y="214" text-anchor="middle" class="title">Current item version · v2</text>
+  <text x="267" y="237" text-anchor="middle" class="detail">Main file entry → file version f2</text>
+  <rect x="488" y="187" width="290" height="67" rx="10" class="version"/>
+  <text x="633" y="214" text-anchor="middle" class="title">Retained item version · v1</text>
+  <text x="633" y="237" text-anchor="middle" class="detail">Main file entry → file version f1</text>
+  <path d="M267 254V278" class="line"/>
+  <path d="M633 254V278" class="line"/>
+  <rect x="153" y="285" width="228" height="43" rx="9" class="segment"/>
+  <text x="267" y="312" text-anchor="middle" class="title">Sealed segment · g2</text>
+  <rect x="519" y="285" width="228" height="43" rx="9" class="segment"/>
+  <text x="633" y="312" text-anchor="middle" class="title">Sealed segment · g1</text>
+</svg>

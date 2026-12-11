@@ -1,0 +1,98 @@
+name: ${EGOTHOR_COMPOSE_PROJECT_NAME:-egothor-v4-document-server}
+
+services:
+  egothor-backend:
+    profiles:
+      - document-server
+    build:
+      context: ../..
+      dockerfile: packaging/container/Containerfile
+    image: egothor-v4-backend:dev
+    user: "10001:10001"
+    read_only: true
+    environment:
+      EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX: ${EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX:-}
+      EGOTHOR_ZEROECHO_KEYRING_PASSWORD: ${EGOTHOR_ZEROECHO_KEYRING_PASSWORD:-}
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    expose:
+      - "8080"
+    volumes:
+      - ${EGOTHOR_SERVER_CONFIG_FILE:-${PWD}/packaging/deployments/server-document-server.properties.example}:/etc/egothor/server.properties:ro,Z
+      - egothor-state:/var/lib/egothor
+      - egothor-logs:/var/log/egothor
+      - egothor-document-server-verification:/var/lib/egothor-document-server-verification
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        : "$${EGOTHOR_ZEROECHO_KEYRING_PASSWORD:?Set EGOTHOR_ZEROECHO_KEYRING_PASSWORD for the encrypted keyring.}";
+        if [ ! -f /var/lib/egothor/security/identity.json ]; then
+          : "$${EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX:?Set EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX for first local bootstrap.}";
+          printf '%s\n' "$$EGOTHOR_BOOTSTRAP_TOKEN_SUFFIX" |
+            /opt/egothor/bin/egothor-server --config /etc/egothor/server.properties --init --bootstrap-token-stdin;
+        fi;
+        exec /opt/egothor/bin/egothor-server --config /etc/egothor/server.properties --daemon
+    depends_on:
+      - egothor-document-server
+    networks:
+      egothor-internal:
+        ipv4_address: 10.89.24.11
+
+  egothor-document-server:
+    profiles:
+      - document-server
+    build:
+      context: ../..
+      dockerfile: packaging/document-server/Containerfile
+    image: egothor-v4-document-server:dev
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+    expose:
+      - "8081"
+    ports:
+      - "127.0.0.1:${EGOTHOR_DOCUMENT_SERVER_PORT:-8081}:8081"
+    volumes:
+      - ${PWD}/packaging/deployments/document-server.properties.example:/etc/egothor/document-server.properties:ro,Z
+      - egothor-document-server-store:/var/lib/egothor-document-server
+      - egothor-document-server-audit:/var/log/egothor-document-server
+      - egothor-document-server-verification:/var/lib/egothor-document-server-verification:ro
+    command: ["--config", "/etc/egothor/document-server.properties", "--daemon"]
+    networks:
+      egothor-internal:
+        ipv4_address: 10.89.24.10
+
+  egothor-gateway:
+    profiles:
+      - document-server
+    build:
+      context: ../..
+      dockerfile: packaging/proxy/Containerfile
+    image: egothor-v4:dev
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev
+      - /var/cache/nginx:rw,noexec,nosuid,nodev
+    ports:
+      - "${EGOTHOR_PUBLIC_HTTPS_PORT:-8443}:8080"
+    volumes:
+      - ${PWD}/packaging/deployments/runtime-config.example.json:/usr/share/nginx/html/assets/config/egothor-runtime-config.json:ro,z
+    depends_on:
+      - egothor-backend
+    networks:
+      - egothor-internal
+
+networks:
+  egothor-internal:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.89.24.0/24
+
+volumes:
+  egothor-state:
+  egothor-logs:
+  egothor-document-server-store:
+  egothor-document-server-audit:
+  egothor-document-server-verification:

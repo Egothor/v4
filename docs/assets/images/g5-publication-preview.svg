@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" role="img" aria-labelledby="title description">
+  <title id="title">G5 publication from pointer to index evidence</title>
+  <desc id="description">CURRENT points to the pinned manifest generation. The manifest references the primary barrel containing posting evidence and the live-document state.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="1">
+      <stop stop-color="#0b1830"/>
+      <stop offset="1" stop-color="#142d4b"/>
+    </linearGradient>
+    <linearGradient id="file" x2="0" y2="1">
+      <stop stop-color="#223b59"/>
+      <stop offset="1" stop-color="#13263e"/>
+    </linearGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#8ab7da" opacity=".12"/>
+    </pattern>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5.6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+      <path d="m1 1 4.5 2.5L1 6" fill="none" stroke="#a9c5e1" stroke-width="1.2" stroke-linecap="round"/>
+    </marker>
+    <style>
+      .file{fill:url(#file);stroke-width:1.5}
+      .caption{font:700 13px system-ui,sans-serif;letter-spacing:1.5px}
+      .name{font:700 24px system-ui,sans-serif;letter-spacing:-.4px;fill:#f5f8ff}
+      .detail{font:17px system-ui,sans-serif;fill:#bbcfe6}
+      .route{fill:none;stroke:#a9c5e1;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="880" height="390" fill="url(#night)"/>
+  <rect width="880" height="390" fill="url(#grid)"/>
+  <path class="route" d="M202 195h41"/>
+  <path class="route" d="M477 195h48V114h49"/>
+  <path class="route" d="M477 195h48v89h49"/>
+
+  <rect class="file" x="39" y="146" width="163" height="98" rx="12" stroke="#76aee1"/>
+  <text class="caption" fill="#9bceff" x="56" y="176">POINTER</text>
+  <text class="name" x="56" y="212">CURRENT</text>
+
+  <rect x="263" y="116" width="214" height="148" rx="13" fill="#6a53a5" fill-opacity=".22" stroke="#685b9f"/>
+  <rect class="file" x="247" y="132" width="230" height="132" rx="13" stroke="#b09af8"/>
+  <text class="caption" fill="#c6b7ff" x="265" y="164">PINNED GENERATION</text>
+  <text class="name" x="265" y="201">manifest-N.gdbm</text>
+  <text class="detail" x="265" y="232">Snapshot root</text>
+
+  <rect x="601" y="40" width="229" height="124" rx="13" fill="#419e95" fill-opacity=".16" stroke="#4b8e88"/>
+  <rect class="file" x="581" y="55" width="249" height="124" rx="13" stroke="#77d7c6"/>
+  <text class="caption" fill="#91e5d7" x="599" y="88">IMMUTABLE BARREL</text>
+  <text class="name" x="599" y="123">barrel-ID-GEN.gdbb</text>
+  <rect x="599" y="141" width="52" height="12" rx="3" fill="#7bd3c8"/>
+  <rect x="657" y="141" width="103" height="12" rx="3" fill="#4a97a6"/>
+  <rect x="766" y="141" width="46" height="12" rx="3" fill="#6297b9"/>
+
+  <rect class="file" x="581" y="229" width="249" height="110" rx="13" stroke="#edba71"/>
+  <text class="caption" fill="#ffda98" x="599" y="262">LIVE-DOCUMENT STATE</text>
+  <text class="name" x="599" y="299">live-g-b.gdbld</text>
+  <g fill="#ffd18d">
+    <circle cx="765" cy="292" r="4"/>
+    <circle cx="780" cy="292" r="4" opacity=".35"/>
+    <circle cx="795" cy="292" r="4"/>
+    <circle cx="810" cy="292" r="4"/>
+  </g>
+</svg>

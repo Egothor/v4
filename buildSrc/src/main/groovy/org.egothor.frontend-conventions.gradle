@@ -1,0 +1,133 @@
+/* *****************************************************************************
+ * BSD 4-Clause License
+ *
+ * Copyright (c) 2026, Leo Galambos <leo.galambos@gmail.com>
+ * LinkedIn: https://www.linkedin.com/in/leo-galambos/
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ *
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * 3. All advertising materials mentioning features or use of this software must
+ *    display the following acknowledgement:
+ *    This product includes software developed by Leo Galambos.
+ *
+ * 4. Neither the name of the copyright holder nor the names of contributors may
+ *    be used to endorse or promote products derived from this software without
+ *    specific prior written permission.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+ * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+ * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+ * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ *****************************************************************************/
+
+plugins {
+    id 'base'
+    id 'com.github.node-gradle.node'
+}
+
+import com.github.gradle.node.npm.task.NpmTask
+
+node {
+    version = '24.15.0'
+    npmVersion = '11.8.0'
+    download = true
+    nodeProjectDir = project.projectDir
+    workDir = layout.projectDirectory.dir('.gradle/nodejs')
+    npmWorkDir = layout.projectDirectory.dir('.gradle/npm')
+}
+
+tasks.register('frontendInstall', NpmTask) {
+    description = 'Installs frontend dependencies from package-lock.json using npm ci.'
+    group = 'frontend'
+    dependsOn tasks.named('npmSetup')
+    args = ['ci']
+
+    inputs.file(layout.projectDirectory.file('package.json'))
+    inputs.file(layout.projectDirectory.file('package-lock.json'))
+    outputs.dir(layout.projectDirectory.dir('node_modules'))
+}
+
+tasks.register('frontendGenerateApi', NpmTask) {
+    description = 'Generates the checked-in frontend OpenAPI type layer.'
+    group = 'frontend'
+    dependsOn tasks.named('frontendInstall')
+    args = ['run', 'generate:api']
+
+    inputs.file(layout.projectDirectory.file('package.json'))
+    inputs.file(layout.projectDirectory.file('package-lock.json'))
+    inputs.file(layout.projectDirectory.file('../egothor-server/src/main/resources/openapi/egothor-t16-openapi.yaml'))
+    outputs.dir(layout.projectDirectory.dir('src/app/generated/egothor-contract'))
+}
+
+tasks.register('frontendBuild', NpmTask) {
+    description = 'Builds the EGOTHOR frontend static assets.'
+    group = 'frontend'
+    dependsOn tasks.named('frontendGenerateApi')
+    args = ['run', 'build']
+
+    inputs.file(layout.projectDirectory.file('angular.json'))
+    inputs.file(layout.projectDirectory.file('package.json'))
+    inputs.file(layout.projectDirectory.file('package-lock.json'))
+    inputs.file(layout.projectDirectory.file('tsconfig.json'))
+    inputs.file(layout.projectDirectory.file('tsconfig.app.json'))
+    inputs.dir(layout.projectDirectory.dir('src'))
+    inputs.dir(layout.projectDirectory.dir('public'))
+    outputs.dir(layout.projectDirectory.dir('dist'))
+}
+
+tasks.register('frontendTest', NpmTask) {
+    description = 'Runs the frontend unit and smoke tests without a live backend.'
+    group = 'verification'
+    dependsOn tasks.named('frontendGenerateApi')
+    args = ['run', 'test']
+
+    inputs.file(layout.projectDirectory.file('package.json'))
+    inputs.file(layout.projectDirectory.file('package-lock.json'))
+    inputs.file(layout.projectDirectory.file('tsconfig.json'))
+    inputs.file(layout.projectDirectory.file('tsconfig.spec.json'))
+    inputs.dir(layout.projectDirectory.dir('src'))
+}
+
+tasks.register('frontendCheck') {
+    description = 'Runs frontend verification tasks.'
+    group = 'verification'
+    dependsOn tasks.named('frontendTest')
+    dependsOn tasks.named('frontendBuild')
+}
+
+tasks.register('frontendClean', Delete) {
+    description = 'Removes generated frontend build and test output.'
+    group = 'frontend'
+    delete layout.projectDirectory.dir('dist')
+    delete layout.projectDirectory.dir('.angular/cache')
+    delete layout.projectDirectory.dir('coverage')
+    delete layout.projectDirectory.dir('playwright-report')
+    delete layout.projectDirectory.dir('test-results')
+}
+
+tasks.named('assemble') {
+    dependsOn tasks.named('frontendBuild')
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('frontendCheck')
+}
+
+tasks.named('clean') {
+    dependsOn tasks.named('frontendClean')
+}

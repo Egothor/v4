@@ -1,0 +1,25 @@
+{
+  "name": "@egothor/saml-sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated EGOTHOR SAML 2.0 service-provider sidecar for NGINX OSS deployments.",
+  "license": "BSD-4-Clause",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "test": "npm run build && node dist/sidecar.spec.js",
+    "check": "npm run test"
+  },
+  "dependencies": {
+    "@node-saml/node-saml": "5.1.0",
+    "@xmldom/xmldom": "^0.9.10"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3",
+    "xml-crypto": "^6.1.2"
+  }
+}

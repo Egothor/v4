@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1
+
+ARG EGOTHOR_JDK_IMAGE=docker.io/library/eclipse-temurin:25-jdk
+ARG EGOTHOR_JRE_IMAGE=docker.io/library/eclipse-temurin:25-jre
+
+FROM ${EGOTHOR_JDK_IMAGE} AS build
+WORKDIR /workspace
+COPY . .
+RUN ./gradlew --no-daemon :egothor-server:installDist
+
+FROM ${EGOTHOR_JRE_IMAGE}
+
+LABEL org.opencontainers.image.title="EGOTHOR server"
+LABEL org.opencontainers.image.description="Single-node EGOTHOR regulated backend container packaging"
+
+RUN groupadd --system --gid 10001 egothor \
+    && useradd --system --uid 10001 --gid egothor --home-dir /nonexistent --shell /usr/sbin/nologin egothor \
+    && mkdir -p /opt/egothor \
+        /etc/egothor \
+        /var/lib/egothor \
+        /var/log/egothor \
+    && chown -R egothor:egothor /var/lib/egothor /var/log/egothor
+
+COPY --from=build /workspace/egothor-server/build/install/egothor-server/ /opt/egothor/
+COPY packaging/container/server.properties.example /etc/egothor/server.properties.example
+
+RUN chown -R root:root /opt/egothor /etc/egothor \
+    && chmod -R go-w /opt/egothor /etc/egothor
+
+USER 10001:10001
+WORKDIR /var/lib/egothor
+
+EXPOSE 8080
+VOLUME ["/var/lib/egothor", "/var/log/egothor"]
+
+ENTRYPOINT ["/opt/egothor/bin/egothor-server"]
+CMD ["--config", "/etc/egothor/server.properties", "--daemon"]

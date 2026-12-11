@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+
+FROM node:24.15-alpine AS frontend-build
+WORKDIR /workspace/egothor-frontend
+
+COPY egothor-frontend/package.json egothor-frontend/package-lock.json ./
+RUN npm ci
+
+COPY egothor-frontend/angular.json egothor-frontend/tsconfig.json egothor-frontend/tsconfig.app.json egothor-frontend/tsconfig.spec.json ./
+COPY egothor-frontend/public ./public
+COPY egothor-frontend/src ./src
+RUN mkdir -p ../egothor-server/src/main/resources/openapi
+COPY egothor-server/src/main/resources/openapi/egothor-t16-openapi.yaml ../egothor-server/src/main/resources/openapi/egothor-t16-openapi.yaml
+RUN npm run generate:api && npm run build
+
+FROM nginx:1.27-alpine
+
+LABEL org.opencontainers.image.title="EGOTHOR v4 unified NGINX gateway"
+LABEL org.opencontainers.image.description="NGINX OSS gateway serving EGOTHOR v4 frontend assets and routing backend/OIDC/SAML paths"
+
+RUN mkdir -p /usr/share/nginx/html /var/cache/nginx /var/log/nginx /tmp/nginx \
+    && chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /tmp/nginx
+
+COPY packaging/proxy/nginx.conf /etc/nginx/nginx.conf
+COPY packaging/proxy/auth-upstreams.none.conf /etc/nginx/conf.d/egothor-auth-upstreams.conf
+COPY packaging/proxy/auth-routes.none.conf /etc/nginx/conf.d/egothor-auth-routes.conf
+COPY packaging/reverse-proxy/nginx/includes/egothor-security-headers.conf /etc/nginx/conf.d/egothor-security-headers.conf
+COPY packaging/frontend/runtime-config.example.json /usr/share/nginx/html/assets/config/egothor-runtime-config.json
+COPY --from=frontend-build /workspace/egothor-frontend/dist/egothor-frontend/browser/ /usr/share/nginx/html/
+
+RUN chown -R root:root /etc/nginx \
+    && chown -R nginx:nginx /usr/share/nginx/html \
+    && chmod -R go-w /etc/nginx /usr/share/nginx/html
+
+USER nginx
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -q --spider http://127.0.0.1:8080/healthz || exit 1
+
+CMD ["nginx", "-g", "daemon off;"]
