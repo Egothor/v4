@@ -1,5 +1,11 @@
 # Verify source disclosure and target-index authority
 
+<div class="eg-page-meta" markdown="span" role="group" aria-label="Page classification">
+  <span class="eg-page-badge eg-page-badge--security">Security &amp; assurance</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-clipboard-check-outline:</span> Assessors</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-rocket-launch-outline:</span> Deployers</span>
+</div>
+
 Use this integration rehearsal to distinguish a target admission denial, a source-object denial, and a target rejection after source disclosure. It uses a fresh source-enabled single-node deployment, a synthetic source, and three independently authenticated backend subjects.
 
 ## Follow the decision order

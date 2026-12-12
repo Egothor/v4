@@ -6,7 +6,20 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-school-outline:</span> Students</span>
 </div>
 
-A manifest snapshot contains \(B\) active barrels. Each barrel \(b\) has its own ascending `localDocId` domain, term directory, immutable posting evidence, and snapshot-specific `liveDocs` state. An exact atom binds a numeric field-term key in **each** barrel; no operation intersects `localDocId` values from different barrels. The final result identifies both the barrel and its local document coordinate until later materialization. A local ID of 4 in two barrels denotes two different physical documents.
+## Why does document 8 disappear?
+
+Consider `(A OR B) AND C AND NOT D` in one barrel, an immutable part of the index. Each term has a posting list containing the local IDs of matching documents. Here is the logical set trace for barrel 1 of the [two-barrel example](#mixed-boolean-queries-and-negative-filters).
+
+| Step | Local IDs remaining |
+| --- | --- |
+| `A OR B` collects IDs from either list. | 1, 2, 4, 8 |
+| `AND C` keeps only IDs also in `C`. | 2, 4, 8 |
+| `AND NOT D` excludes ID 2. | 4, 8 |
+| The generation's live-document check excludes deleted ID 8. | 4 |
+
+The hit is `(barrel 1, local ID 4)`. A local ID 4 in another barrel would identify a different document. The table traces set membership. The executor can check liveness earlier, as described below.
+
+A manifest snapshot contains \(B\) active barrels. Each barrel \(b\) has its own ascending `localDocId` domain, term directory, immutable posting evidence, and snapshot-specific `liveDocs` state. An exact atom binds a numeric field-term key in **each** barrel; no operation intersects `localDocId` values from different barrels. The final result identifies both the barrel and its local document coordinate until later materialization.
 
 ```mermaid
 flowchart TD
@@ -69,7 +82,7 @@ The scorer for general conjunctions sorts positive operands first by estimated c
 | 1 | 1, 4, 8 | 2, 4 | 2, 4, 8 | 2 | 1, 2, 4 | `(1, 4)` |
 | 2 | 1, 3 | 2 | 1, 2 | empty | 1, 2, 3 | `(2, 1)`, `(2, 2)` |
 
-*Worked trace — `(A OR B) AND C AND NOT D`.* In barrel 1 the union is `{1,2,4,8}`; intersecting `C` leaves `{2,4,8}`, excluding `D` leaves `{4,8}`, and `liveDocs` removes 8. In barrel 2 the positive intersection leaves `{1,2}` and both remain. The ordered pairs in the final column are `(barrel, localDocId)`; local ID 1 in barrel 2 cannot be compared with local ID 1 in barrel 1 as one global address. This is a mathematical fixture for explanation, not a captured CLI output.
+*Worked trace — `(A OR B) AND C AND NOT D`.* The [opening trace](#why-does-document-8-disappear) works through barrel 1. In barrel 2 the positive intersection leaves `{1,2}` and both remain. The ordered pairs in the final column are `(barrel, localDocId)`; local ID 1 in barrel 2 cannot be compared with local ID 1 in barrel 1 as one global address. This is a mathematical fixture for explanation, not a captured CLI output.
 
 ## Match, count, score, and materialize are distinct operations
 

@@ -1,5 +1,11 @@
 # Install Search Server in an air-gapped environment
 
+<div class="eg-page-meta" markdown="span" role="group" aria-label="Page classification">
+  <span class="eg-page-badge eg-page-badge--deploy">Deployment</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-rocket-launch-outline:</span> Deployers</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-cog-outline:</span> Operators</span>
+</div>
+
 Use this procedure to prepare a runnable Search Server distribution on a build system, transfer it through an approved offline channel, and start it on a host without access to build repositories or container registries. The verified example uses the standalone Java distribution on Linux. A source-enabled container deployment also requires the gateway and Document Server images, the private service network, and the shared public verification descriptor described in the [deployment architecture](deployment-architecture.md).
 
 ## Prepare the transfer on the build side

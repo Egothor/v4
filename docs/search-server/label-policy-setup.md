@@ -49,7 +49,7 @@ Registry replacement is a security mutation. Verify every existing descriptor an
 
 ## 3. Apply the confidentiality rule
 
-This example makes the index `SECRET` rank 4 with compartment `ALPHA`. Read access requires the active session to dominate the index rank and have the required compartment. The selected `NO_WRITE_DOWN` rule additionally requires trusted **source classification evidence** for a write. A source above the target index rank is rejected. The current HTTP paths provide no source classification rank, so enabling this example on an HTTP ingest target also denies ordinary and backend-owned source writes. Use the example on a disposable index to verify that outcome.
+This example makes the index `SECRET` rank 4 with compartment `ALPHA`. Read access requires the active session to dominate the index rank and have the required compartment. The selected [`NO_WRITE_DOWN` rule](security-model.md#confidentiality-belllapadula-style-rules) additionally requires trusted **source classification evidence** for a write. A source above the target index rank is rejected. The current HTTP paths provide no source classification rank, so enabling this example on an HTTP ingest target also denies ordinary and backend-owned source writes. Use the example on a disposable index to verify that outcome.
 
 ~~~bash
 curl -fsS -X POST \

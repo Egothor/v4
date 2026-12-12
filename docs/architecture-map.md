@@ -6,6 +6,10 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-code-tags:</span> Developers</span>
 </div>
 
+- **What can I embed?** See the [product layers](#product-layers) for the reusable Java libraries.
+- **Who handles a request?** Follow the [Search Server control plane](search-server/architecture.md) for request ownership and authorization.
+- **What do I deploy?** Start with [deployment topology](search-server/deployment.md#choose-the-supported-topology) to choose which services to run.
+
 ## Product layers
 
 <figure class="eg-product-map" markdown="span">
@@ -33,7 +37,7 @@
 
 ## Documentation and integration dependencies
 
-The diagram below shows **documentation and integration dependency order**. Its arrows run from a foundation toward a Part that uses or explains it. They do not assert a runtime request, an ArchiMate relationship, a single deployable artifact, or a service-to-service transaction.
+The diagram below shows **documentation and integration dependency order**. Read an arrow as “the destination uses or builds on the source”. For example, the arrow from Search Kernel to Search Server means that Search Server uses the kernel library. For HTTP request direction and deployable units, use the runtime and deployment views linked above.
 
 ```mermaid
 flowchart BT

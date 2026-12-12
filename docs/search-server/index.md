@@ -4,17 +4,41 @@
   <span class="eg-page-badge eg-page-badge--overview">Part overview</span>
 </div>
 
-`egothor-server` owns the HTTP/OpenAPI surface, identity, authorization, catalog and index lifecycle, pipeline registry, audit, operational diagnostics, and search services. It consumes supported kernel APIs. Bell–LaPadula, Biba, and conflict-of-interest policies are product-layer decisions. Their exact scope and supported profiles must be described per release; index-level policy does not imply per-document or per-field search enforcement.
+Search Server lets people and applications use a shared search service through a browser or HTTP API. It manages who can search, write to, or administer each index. A source-enabled deployment adds Document Server for separately authorized access to stored originals.
+
+| What do you need to do? | Start here |
+| --- | --- |
+| Deploy the service | [Choose a deployment topology](deployment.md#choose-the-supported-topology) for standalone, source-enabled, or offline use. |
+| Send data and search | [Start with the HTTP API overview](http-api.md#route-family-map). Choose prepared fields, a raw upload, or an existing stored source. |
+| Set up an account or grant access | [Use the administration guide](administration.md) to authenticate, create an index, and configure access. |
+| Diagnose a problem | [Follow the incident decision table](operations.md#incident-decision-table) to pick the first check. |
 
 ## Architecture and policy
 
-The [server architecture](architecture.md) locates control and execution boundaries. The [security model](security-model.md) identifies index-level confidentiality, integrity, conflict-of-interest, authentication, and authorization decisions; [label-policy setup](label-policy-setup.md) gives the supported configuration procedure. Read these before assuming that a search response carries a particular security guarantee.
+The [server architecture](architecture.md) locates control and execution boundaries and shows where the service calls the kernel. The [security model](security-model.md) identifies index-level confidentiality, integrity, conflict-of-interest, authentication, and authorization decisions. [Label-policy setup](label-policy-setup.md) gives the supported configuration procedure. The configured index policy governs operations at the product boundary. Each deployment must establish any separate document-level or field-level guarantees.
 
 ## API and administration
 
-The [HTTP API](http-api.md) maps the endpoint families. The [authentication reference](authentication-http-api.md) covers capability discovery, current-session status, transport authentication and local login and logout. The [operational HTTP reference](operational-http-api.md) covers component diagnostics, active requests and cancellation-probe outcomes. The [physical-index route reference](physical-index-api.md) gives individual lifecycle, search, mutation, diagnostics, and governance contracts. The [raw-source ingestion reference](raw-source-ingestion-api.md) explains the EGDS wire format, upload limits, and per-document response handling. The [metaindex reference](metaindex-api.md) explains group management, authorized target discovery, weighted search, and browser-bound pagination. The [pipeline route reference](pipeline-api.md) separates global template administration, bounded simulation, and index-local binding. The [index security route reference](index-security-api.md) maps owner, ACL, label, conflict, and accepted-authentication changes. The [local identity route reference](identity-administration-api.md) maps subjects, groups, roles, product permissions, and session-assurance rules. The [browser-session reference](browser-session-api.md) covers inventory and the two invalidation scopes. The [account recovery reference](account-recovery-api.md) distinguishes administrator-issued secrets from optional non-enumerating self-service requests and constrained completion tokens. The [credential and key reference](credential-and-key-api.md) separates API bearer issuance from provider-owned key lifecycle and custody. The [administration guide](administration.md) is the operator route through index and policy management. All depend on the caller's identity and effective permissions.
+### Index data and run queries
 
-The [external identity reference](external-enrollment-api.md) covers bindings, policy matching and enrollment decisions. The [audit event reference](audit-events-api.md) explains paged inspection and how to interpret chain verification.
+- [Physical-index routes](physical-index-api.md) for lifecycle, prepared mutations, search, and diagnostics.
+- [Raw-source ingestion](raw-source-ingestion-api.md) for the upload format, limits, and per-document results.
+- [Indexing from Document Store](../document-store/backend-handoff.md#index-current-sources-under-two-authorities) for an existing source key.
+- [Metaindex routes](metaindex-api.md) for administering and searching groups of physical indexes.
+- [Pipeline routes](pipeline-api.md) for managing templates, simulating analysis, and binding templates to indexes.
+
+### Configure identities and access
+
+- [Authentication](authentication-http-api.md) for capability discovery, session status, login, and logout.
+- [Index security](index-security-api.md) for ownership, ACLs, labels, conflict rules, and accepted authentication.
+- [Local identity](identity-administration-api.md) and [external enrollment](external-enrollment-api.md) for subjects, grants, and provider bindings.
+- [Browser sessions](browser-session-api.md) and [account recovery](account-recovery-api.md) for session invalidation and recovery.
+- [Credentials and keys](credential-and-key-api.md) for API bearer issuance and provider key custody.
+
+### Inspect service state and audit
+
+- [Operational HTTP reference](operational-http-api.md) for component diagnostics, active requests, and cancellation probes.
+- [Audit events](audit-events-api.md) for paged inspection and chain verification.
 
 ## Deployment and operations
 

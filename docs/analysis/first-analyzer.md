@@ -8,6 +8,17 @@
 
 ## Build the executable plan
 
+The example takes `The Bank-42` and prints each term with its position and weight. The current checkout produces the following output.
+
+```text
+0 the 1.0
+1 bank 1.0
+2 42 1.0
+source positions consumed: 3
+```
+
+In a variant with a stoplist that removes `the`, the sink would emit only `bank` and `42`, still at positions 1 and 2. The analyzer would still consume three source positions. If you append another value of the same field, advance its position base by three.
+
 An `AnalyzerProfileDescriptor` is deterministic configuration, not the tokenizer itself. The executable `CompiledAnalyzerPlan` validates its supported subset and resolves its stages once. The plan is immutable and can be shared across threads. Each concurrent worker needs its own `AnalyzerWorkspace` and sink; the workspace is mutable and the analyzer clears its runtime state for each call.
 
 Run the example with Java 25. It uses only the built-in plain-text tokenizer and lowercase filter. Its four tokenizer options are required by the current runtime. The 64-byte maximum applies to **one normalized UTF-8 token**, not an entire field value. The punctuation policies split apostrophes, hyphens, and underscores.
@@ -73,15 +84,6 @@ java -cp build/docs-analysis-example:kernel-resident/build/libs/kernel-resident-
 ```
 
 The `:` classpath separator is for Unix-like systems; use `;` on Windows. In a consuming Gradle application, declare the API and analysis modules and let Gradle resolve Radixor transitively; putting only the two EGOTHOR jars on a manual classpath is insufficient for runtime workspace creation.
-
-The current checkout produces:
-
-```text
-0 the 1.0
-1 bank 1.0
-2 42 1.0
-source positions consumed: 3
-```
 
 `fieldId=7` is an example numeric field identity; applications must bind the same field and analyzer identity at index and query time. The sink receives the full `AnalyzerId`, token kind, zone, source ordinal, and same-position alternative metadata as well as the displayed fields. The example ignores those extra values only to keep the console trace short. It is an inspection tool, **not** a production sink: allocating a `String` and printing for every token would violate the ingestion hot-path allocation and I/O contract.
 

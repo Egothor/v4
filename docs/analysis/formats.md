@@ -8,6 +8,8 @@
 
 ## Capability matrix
 
+For a raw upload to Search Server, use the backend baseline column. If you call an extractor directly from Java, use the library implementation column. An image-only PDF can complete extraction without yielding searchable text because the baseline reads the text layer.
+
 | Source family | Library implementation | Current backend raw-source baseline | Principal limitation |
 | --- | --- | --- | --- |
 | PDF | Apache PDFBox baseline text extraction | Supported | Text layer only. Image-only pages can yield zero fields even when extraction completes. |
@@ -18,6 +20,8 @@
 | Markdown | Dependency-free conservative markup extractor | Supported | Source-oriented extraction, not full CommonMark/MkDocs rendering. |
 | HTML | Search-oriented markup extractor | Supported | Removes script/style and tags; not browser-grade HTML5 rendering. |
 | XML | Bounded JDK StAX library extractor | Library component | Do not infer a generic backend raw-source route from library availability. |
+
+After a raw upload, check `status`, `reason`, and `extractionStatus` in the [per-record HTTP result](../search-server/raw-source-ingestion-api.md#read-the-result-and-reconcile-commitments). In the [mixed PDF example](../search-server/raw-source-ingestion-api.md#verify-text-coverage-in-a-mixed-pdf-batch), the image-only record reports `EXTRACTED` with `REJECTED` and `EXTRACTION_EMPTY`. The index stays unchanged for that record. Follow the [operator sequence](#safe-operator-sequence) to check a representative fixture through the same route and confirm the expected result by searching the target index.
 
 The raw-source upload boundary accepts source bytes and a safe descriptor; the backend chooses extraction and indexing policy. The local indexer's direct-directory mode is narrower: it currently indexes `text/plain` with `plain-text` or `plain-text-lowercase`. Use its server-upload mode when backend extraction of PDF, DOC, DOCX, ODT, Markdown, or HTML is needed. A source may be classified by declared media type and bounded content checks; a misleading extension is not proof of format. [Character-set evidence and text admission](charset-boundaries.md) explains why library-level legacy charset detection does not override the UTF-8 requirements of the backend lightweight-source route or direct local indexer.
 

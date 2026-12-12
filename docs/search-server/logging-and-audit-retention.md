@@ -1,5 +1,11 @@
 # Configure operational logs and retain audit records
 
+<div class="eg-page-meta" markdown="span" role="group" aria-label="Page classification">
+  <span class="eg-page-badge eg-page-badge--operations">Operations</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-cog-outline:</span> Operators</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-clipboard-check-outline:</span> Assessors</span>
+</div>
+
 Use operational logs to diagnose the Search Server process. Use backend audit to establish which protected operations were recorded and whether the local audit chain verifies. Document Server maintains a separate trail for source-object operations. Each store has its own recovery boundary.
 
 ## Choose a log policy

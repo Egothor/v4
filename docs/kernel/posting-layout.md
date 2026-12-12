@@ -6,7 +6,15 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-school-outline:</span> Students</span>
 </div>
 
-For actual file offsets, fixed-width directory records, byte examples for each G5 codec, and verified selection rules, continue with the [byte-level guide to the persistent postings format (G5)](g5-file-format.md). This chapter introduces the logical units and the separate compact resident path.
+Start by identifying the writer. Both writers group one term's postings into independently encoded units, but their bitmap and placement rules differ.
+
+| Compact resident slice | Persistent G5 logical page |
+| --- | --- |
+| Bitmap uses one bit per possible ID in the span, packed eight bits per byte. | Bitmap stores the span in little-endian 64-bit words. |
+| The slice directory records the first ID. In delta encoding the lane starts with that absolute ID, followed by gaps. | The logical-page descriptor supplies `firstDocId`. In delta encoding the lane contains only the subsequent gaps. |
+| The in-memory directory tracks the slice's payload offset and document-lane length. | The 112-byte descriptor in `SLICE_DIRECTORY` locates the page in `PAYLOAD` and identifies each lane. The physical page's `budgetStart` counts charged bytes separately. |
+
+For IDs `100, 102, 104, 106`, the compact bitmap uses one byte and a G5 bitmap for the same span uses one 64-bit word. For a G5 page holding these four IDs, the smaller delta lane wins under the default codec profile. The [G5 worked construction](g5-file-format.md#worked-construction-one-term-two-codecs-two-pages) also shows how placement differs from accounting. Its second physical page has `budgetStart = 144`, and the logical page on it starts at byte 32 of `PAYLOAD`.
 
 ## Four different units
 

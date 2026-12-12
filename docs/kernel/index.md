@@ -4,11 +4,17 @@
   <span class="eg-page-badge eg-page-badge--overview">Part overview</span>
 </div>
 
-The kernel's chapters are organized by the **question being answered**. Theory explains why the index is built from immutable barrels and deterministic identities. Indexing explains how documents enter and leave visible state. Storage describes the bytes and navigation structures. Search follows a query through a pinned generation. Persistence and assurance explain publication, recovery, measurement, and validation. These are different views of the same implementation, not separate engine modes.
-
-Bell–LaPadula and Biba authorization are product-layer responsibilities. An application embedding the kernel must provide its own access-control boundary; the kernel's `liveDocs` predicate is document visibility within an index, not an authorization decision.
+Use the Search Kernel to build and query a full-text index inside a Java application.
 
 ## Find the right entry point
+
+- **Build.** [Create your first index](first-index.md), reopen it, and find a document by searching for one word.
+- **Learn.** [Follow a search query](query-and-lifecycle.md) from term matching to the check that excludes deleted documents.
+- **Inspect.** [Read the posting layout](posting-layout.md) to see how a term's document IDs and frequencies fit into the index.
+
+An application embedding the kernel provides its own access control. The kernel's `liveDocs` predicate only tracks which documents are live in an index generation. Bell–LaPadula and Biba authorization belong to the product layer.
+
+## Find a chapter by question
 
 - **Create and reopen an index.** Run the [first persistent-index tutorial](first-index.md), continue with the [complete resident lifecycle](resident-lifecycle-example.md), then use the [public API guide](public-api.md), [SPI injection guide](spi-control-plane.md), and [persistent-generation reference](persistence.md).
 - **Understand terms, documents, and updates.** Start with [term identity](term-identity.md), continue through [ordered mutations](indexing-and-mutations.md), then read [document-key lifecycle](document-key-lifecycle.md).

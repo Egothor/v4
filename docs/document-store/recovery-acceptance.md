@@ -6,7 +6,7 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-shield-account-outline:</span> Administrators</span>
 </div>
 
-This procedure extends the bounded [service restore exercise](backup-and-restore.md#executed-isolated-service-restart-and-five-volume-restore). The isolated acceptance run exercised current and historical HTTP reads across a five-volume copy, a wrong-operation-scope denial, source-audit prefix continuity, backend audit-chain verification, reopened index search, and ten materialized cards. The shell snippets below are operator templates; the observed run used an equivalent temporary Node harness, whose safe output is recorded below. The [classified-source rehearsal](#observed-results-for-the-classified-witness) verifies distinct-subject object-label decisions over a separate restored copy. Qualification on the target filesystem remains open.
+Use these acceptance checks for a source-enabled deployment after a coherent capture and isolated restore. [Choose the recovery plan](backup-and-restore.md#choose-the-recovery-plan) before capture. Before admitting traffic, collect evidence for every check below, including current and historical reads and separate evidence from each audit owner.
 
 ## The acceptance boundary
 
@@ -34,6 +34,8 @@ flowchart LR
 | Search path | Backend index and `ds:` result-card mapping | Reopened query and authorized cards match the pre-copy inventory. | A hit without a card is a separate failure to investigate. |
 | Source audit | Document-server JSONL volume | Pre-copy bytes are retained and new protected operations append records. | A missing/truncated prefix or malformed record rejects the copy; a matching prefix alone does not prove authenticity. |
 | Backend audit | Backend `audit/segments/` and `audit/chain-state.json` under `egothor-state` | Authorized audit read reports `chainValid: true`, `chainDiagnostic: "VALID"`, and a nonzero verified event count. | A false chain result, unreadable store, or absent chain state requires investigation before acceptance. |
+
+This procedure extends the bounded [service restore exercise](backup-and-restore.md#executed-isolated-service-restart-and-five-volume-restore). The isolated acceptance run exercised current and historical HTTP reads across a five-volume copy, a wrong-operation-scope denial, source-audit prefix continuity, backend audit-chain verification, reopened index search, and ten materialized cards. The shell snippets below are operator templates; the observed run used an equivalent temporary Node harness, whose safe output is recorded below. The [classified-source rehearsal](#observed-results-for-the-classified-witness) verifies distinct-subject object-label decisions over a separate restored copy. Qualification on the target filesystem remains open.
 
 ## Prepare a two-version witness before capture
 

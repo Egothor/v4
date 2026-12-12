@@ -1,5 +1,11 @@
 # Configuration comparisons and capacity accounting
 
+<div class="eg-page-meta" markdown="span" role="group" aria-label="Page classification">
+  <span class="eg-page-badge eg-page-badge--operations">Configuration guide</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-code-tags:</span> Developers</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-cog-outline:</span> Operators</span>
+</div>
+
 Use this guide to compare index settings and estimate the resources an index needs. Start with the [G5 byte layout](g5-file-format.md), the [query cost model](scoring-and-cost.md), or the [persistent generation format](persistence.md), depending on the decision.
 
 ## Compare one configuration choice

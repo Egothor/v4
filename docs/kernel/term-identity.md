@@ -8,6 +8,10 @@
 
 ## The identity chain
 
+Suppose the same analyzer emits `bank` in both `title` and `body`. The two terms have the same hash because the analyzer identity and normalized bytes are the same. Their lookup keys still differ because each key includes its field ID.
+
+Now give `body` a different analyzer configuration that still emits `bank`. Its analyzer ID changes, so the hash function receives different input even though the term bytes stay the same. A query for `body` forms its key using the analyzer ID recorded for the indexed field.
+
 The analyzer plan has a deterministic 32-byte `AnalyzerId`: the SHA-256 digest of its canonical descriptor encoding. Its four public 64-bit words represent those bytes in big-endian order. A **name** such as “English” is diagnostic; it is not sufficient to prove two analyzer plans emit the same canonical bytes. Model fingerprints, filters, normalization, and position policy may change the descriptor identity. A field definition binds an analyzer and a stable numeric `fieldId`.
 
 For canonical normalized term bytes \(x\) emitted under the field's indexed analyzer identity \(a\), the structural key is

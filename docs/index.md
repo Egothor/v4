@@ -6,7 +6,7 @@
     <div class="eg-hero-copy">
       <p class="eg-eyebrow">EGOTHOR v4 · SEARCH TECHNOLOGY</p>
       <h1 id="eg-intro">Find what matters.<br><span>Control what can be found.</span></h1>
-      <p class="eg-hero-lead">Build with a reusable Java full-text library, or operate a search service for regulated environments.</p>
+      <p class="eg-hero-lead">Use the Search Kernel to embed a full-text index directly in your Java application. Use Search Server for shared search over HTTP or in a browser. If you also serve original documents, the source service checks access to them separately.</p>
       <nav class="eg-hero-actions" aria-label="Get started">
         <a href="kernel/first-index/">Create your first index <span aria-hidden="true">↗</span></a>
         <a href="search-server/deployment/">Deploy EGOTHOR <span aria-hidden="true">↗</span></a>
@@ -29,7 +29,7 @@
   <div class="eg-mission">
     <h2 id="eg-mission">Why we build EGOTHOR</h2>
     <div>
-      <p>We build EGOTHOR to make full-text search easier to embed, understand, and govern. Developers can use the Java kernel in applications that need an index of their own. Teams that deploy EGOTHOR can run shared search with separate access policies for searching indexes and reading source documents.</p>
+      <p>We build EGOTHOR to make full-text search easier to embed, understand, and govern. The architecture map shows how the reusable libraries and deployable services fit together.</p>
       <a class="eg-map-link" href="architecture-map/">View the architecture map <span aria-hidden="true">↗</span></a>
     </div>
   </div>
@@ -41,7 +41,7 @@
       <a class="eg-showcase-card eg-showcase-technical" href="kernel/g5-file-format/" aria-labelledby="eg-g5-guide">
         <span class="eg-showcase-media"><img src="assets/images/g5-publication-preview.svg" alt="CURRENT points to a manifest, which references the immutable barrel and live-document state." width="880" height="390" loading="lazy"></span>
         <span class="eg-showcase-body">
-          <strong>How an index is published</strong>
+          <strong>Advanced · How an index is published</strong>
           <span class="eg-showcase-summary">Follow a published index generation from its manifest to the immutable index files and the state that determines which documents remain searchable.</span>
           <span class="eg-showcase-cta" id="eg-g5-guide">Read the postings file guide <span aria-hidden="true">↗</span></span>
         </span>

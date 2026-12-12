@@ -8,6 +8,8 @@
 
 ## From text to a posting cursor
 
+Suppose `bank` matches two documents in one barrel, an immutable part of the index. The posting list for the term contains both local IDs. If a reader opens an index generation that marks one of those documents as deleted, its search returns only the other document. A reader still using the earlier generation sees both.
+
 A query term is analyzed under the field's declared analyzer identity. The kernel computes deterministic persistent term identity from analyzer identity and normalized bytes, then forms a `FieldTermKey` with the field ID. An exact lookup uses each barrel's numeric posting dictionary. The term's original spelling is not required as a global term-ordinal lookup key. Prefix expansion is different: it needs enumeration and therefore may use barrel-local lexicons and their I/O. Phrase and proximity queries require authoritative position evidence on a positional field. The system must not silently treat an unsupported positional path as an exact-term success.
 
 ```mermaid

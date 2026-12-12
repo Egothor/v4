@@ -25,6 +25,10 @@ flowchart TB
 
 *Figure 1. Definition management and search execution are separate authority paths.* A manager sees only memberships for which the current subject also has physical-index management authority; the view omits hidden members **and their count**. Search selection performs current per-member policy checks, including conflict-of-interest state. Read-only discovery and definition views do not reserve a conflict assignment; search execution and targeted membership mutations can. The server buffers the result page and rechecks authority and source generations before releasing it. These checks do not constitute a transaction across independent authority stores and network delivery.
 
+!!! note "Check authority for the action"
+
+    Treat the management view as a filtered list and use it to identify individual members for targeted edits. Search uses the members eligible for the current request. For a conflict-protected membership edit, verify both the management grants and a usable browser-session binding. The [browser administration walkthrough](../web-client/metaindex-administration.md) shows the workflow with separate manager and searcher accounts.
+
 ## Administer a definition
 
 Administrative calls accept a browser session or API-key bearer credential. `META_INDEX_MANAGE` is necessary for the family. Definition updates, membership changes, and deletion also require the owner, or `SERVER_ADMIN` together with `META_INDEX_MANAGE`. Each membership mutation additionally requires current `INDEX_MANAGE` authority on the named physical index. Denial, unknown identity, stale revision, invalid incarnation, and invalid membership are intentionally collapsed to `404 META_INDEX_UNAVAILABLE` after authentication. Treat that response as a failed operation; do not infer existence or which condition failed.

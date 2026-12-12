@@ -6,15 +6,21 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-rocket-launch-outline:</span> Deployers</span>
 </div>
 
-EGOTHOR has several paths into searchable state. They should not be conflated because they select different parsers, persistent roots, credentials, and audit owners.
+## Get data into an index
 
-| Path | Input and output | Authority | Replay/failure boundary |
+| What you have | Start here | Who prepares searchable fields | Who owns the index |
 | --- | --- | --- | --- |
-| Java application embeds kernel | Public Java API produces a local persistent index. | The embedding application owns admission and access policy; kernel enforces technical format and query contracts. | Effective mutation publishes a manifest generation; inspect generation after uncertain post-publication failure. |
-| Local indexer, direct mode | Local `text/plain` files produce a dedicated resident index. | Local filesystem and process identity; no backend session. | Default refuses a nonempty target; a direct index does not appear automatically in the server catalog. |
-| Local indexer, server mode | Mapped source files stream raw bytes and descriptors to the backend. | Backend bearer subject and target-index policy; backend owns extraction and audit. | V2 resume state records accepted items; a crash between server acceptance and state update can replay a deterministic key. |
-| Document-server source-key path | Scoped token stores or reads source versions; backend may later index from source. | Backend issues token; document server checks token/domain/object; target-index mutation requires separate backend authority. | Source catalog and kernel index publish separately; success in one does not imply success in the other. |
-| Browser | Same-origin search and administration requests. | Server-side session plus backend policy; optional external login relays evidence through a trusted proxy. | UI confirmation must be checked against backend state; never use browser cookie as a CLI credential. |
+| A Java application that needs its own index | [Embed the Search Kernel](../kernel/first-index.md). | The application supplies fields and configures analysis. | The application owns the local root and its admission and access policy. |
+| Local plain-text files for an application-owned index | [Use the Local Indexer in direct mode](local-indexer.md#build-a-direct-local-index). | The Local Indexer reads the files and analyzes plain text locally. | The operator owns the target directory under local filesystem and process authority. |
+| Fields your client has already prepared | [Send JSON or NDJSON mutations](../search-server/physical-index-api.md#document-mutation-and-search). | The client extracts and maps the source. Search Server analyzes the supplied fields for the target. | Search Server owns the index and checks mutation authority. |
+| File bytes you want Search Server to extract | [Send a raw-source request](../search-server/raw-source-ingestion-api.md) or [upload mapped files with the Local Indexer](local-indexer-server-upload.md). | Search Server extracts the content and applies the target's analysis. | Search Server owns the index, mutation policy and audit. |
+| A `sourceKey` and file entry ID for bytes already in Document Store | [Request index-from-source](../document-store/backend-handoff.md#index-current-sources-under-two-authorities). | Search Server gets authorized source-derived bytes from Document Server and prepares input for the target. | Search Server checks target-write authority. Document Server independently checks source-object authority. |
+
+If publication is uncertain after an embedded write, inspect the manifest generation. Direct mode refuses a nonempty target by default and creates an index outside the server catalog. For server uploads, see [resume and server readback](local-indexer-server-upload.md#recover-after-the-server-accepted-a-document). Document Server source publication and Search Server index publication have separate outcomes.
+
+## Search or administer through the service
+
+Use the [browser search guide](../web-client/user-guide.md#run-a-search) or [administrator console](../web-client/administrator-guide.md#choose-the-task) for same-origin search and administration under a backend session. After an administrative change, refresh and check the resulting state. For a programmatic integration, use the [HTTP API and its route-specific credentials](../search-server/http-api.md). Keep browser cookies in the browser session.
 
 ```mermaid
 flowchart TB

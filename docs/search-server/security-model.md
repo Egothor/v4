@@ -10,6 +10,10 @@
 
 The backend authorizes operations on a **search index** before executing or disclosing the operation. The effective subject is the validated session, with active clearance, compartments, integrity label, authentication assurance, roles, groups, and identity permissions. The index has owner/ACL data, state, accepted-authentication policy, confidentiality classification, integrity label, and optional conflict policy. The kernel does not make these decisions; it receives an authorized request at the product boundary. Original source objects are separately protected by the document server's domain and token policy.
 
+- **May this subject search the index?** Search Server evaluates index policy before executing the search.
+- **Is this matching document still live?** Search Kernel filters deleted documents using the [pinned index generation](../kernel/query-and-lifecycle.md#snapshot-consistency). This check describes the index state.
+- **May this caller read the original or receive source-backed card fields?** Document Server applies [source-object policy](../document-store/security.md) to the requested disclosure. Readback of original bytes and [result-card materialization](../document-store/source-key-route-reference.md#internal-index-and-materialization-handoff) have operation-specific authority.
+
 ```mermaid
 flowchart TB
     A[Authenticated request] --> S{Session and subject valid?}

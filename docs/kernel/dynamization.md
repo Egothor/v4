@@ -6,8 +6,6 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-code-tags:</span> Developers</span>
 </div>
 
-The [operational strategy guide](dynamization-strategies.md) details the four ordinary planning families, three transaction planner implementations, event timing, default-disabled lifecycle triggers, and replacement execution. This chapter develops the cost model and historical background.
-
 ## Why a dynamic index needs more than an inverted file
 
 An inverted file maps a term to occurrences in documents. A single immutable inverted file is simple to search but expensive to replace after every insertion. The *barrel* is EGOTHOR's physical index unit: a published barrel contains a self-consistent set of postings and associated local evidence. A *tanker* presents a collection of active barrels as one searchable index. New documents can be indexed into new barrels while older published barrels remain immutable. A query visits the active barrels and combines their results.
@@ -29,6 +27,10 @@ flowchart TB
 ```
 
 *Figure 1 — Publication and maintenance.* The manifest determines which barrels are active. A reader uses one pinned generation; maintenance creates new evidence and publishes a replacement generation. Cleanup of no-longer-referenced files is a later storage operation, not the logical commit. The diagram omits crash-recovery details and query scoring.
+
+For example, a reader pinned to generation `g1` still sees a document that was live in that generation. A deletion publishes `g2`, which marks the document deleted for new readers while its posting bytes remain in the original barrel. Later maintenance may publish `g3` with a replacement barrel that omits those postings. The old files become eligible for cleanup once they are no longer referenced and their readers have released them.
+
+The [operational strategy guide](dynamization-strategies.md) lists the available planning families, transaction planners, and maintenance triggers.
 
 ## A model for reasoning about cost
 

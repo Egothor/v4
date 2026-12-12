@@ -4,7 +4,11 @@
   <span class="eg-page-badge eg-page-badge--overview">Part overview</span>
 </div>
 
-This Part covers analyzer descriptors, tokenization and normalization, text-decoding helpers, and bounded extraction of supported document and markup formats. The implementation is spread across `kernel-analysis`, `kernel-analysis-text`, `kernel-analysis-markup`, and `kernel-analysis-document`. An extractor yields text and provenance; an analyzer turns selected text into terms under a declared identity.
+An extractor pulls text and provenance from a source. An analyzer turns selected text into terms the index can use.
+
+- **I have text.** [Run the first analyzer](first-analyzer.md) to see the terms and positions it emits.
+- **I have a source file.** [Check the format matrix](formats.md) to choose a library extractor or the Search Server raw-source route.
+- **My input was rejected.** [Find the enforcing boundary](admission-and-failures.md#identify-the-enforcing-boundary) to locate the relevant format, decoding, or resource check.
 
 ## Pipeline and first use
 
@@ -16,4 +20,8 @@ Begin with the [pipeline boundary](pipeline.md): byte decoding, source extractio
 
 ## Source extraction
 
-The [Markdown walkthrough](markdown-extraction.md) is a runnable library example showing field duplication, bounded diagnostics, and why extracted text still needs an analyzer. [HTML and XML extraction](html-xml-extraction.md) compares field mapping and malformed-input contracts and runs one index/reopen query per format. [PDF and office extraction](binary-document-extraction.md) traces the four binary parsers, selected package parts, limits, hostile fixtures, and index/reopen queries. The [character-set chapter](charset-boundaries.md) includes an observed explicit conversion and index/reopen path. The [format and resource reference](formats.md) distinguishes binary-document, markup, and backend raw-source capabilities. [Admission and failure outcomes](admission-and-failures.md) maps closed statuses, hostile-input limits, and a corpus acceptance worksheet. Read this route before accepting untrusted files or choosing extraction limits.
+- **Choose an extractor.** The [format and resource reference](formats.md) compares the library extractors and the backend raw-source route.
+- **Follow a file through extraction.** Run the [Markdown](markdown-extraction.md), [HTML and XML](html-xml-extraction.md), or [PDF and office](binary-document-extraction.md) example for your format.
+- **Trace a rejection or an incomplete result.** See [admission and failure outcomes](admission-and-failures.md) for status and resource limits, or [character-set evidence](charset-boundaries.md) for an explicit conversion and index/reopen example.
+
+The Java implementations are in `kernel-analysis`, `kernel-analysis-text`, `kernel-analysis-markup`, and `kernel-analysis-document`.

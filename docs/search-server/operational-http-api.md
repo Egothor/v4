@@ -8,6 +8,12 @@
 
 ## Choose a route by authority and evidence
 
+| Symptom | First check |
+| --- | --- |
+| The process appears unresponsive. | Probe [liveness](#probe-liveness-and-readiness) to see if the receiving process can serve the probe. |
+| The process responds, but the service cannot serve traffic. | Check [aggregate readiness](#probe-liveness-and-readiness). Use authorized component diagnostics to narrow a dependency failure and check the affected index separately. |
+| A write's outcome is uncertain after a lost response or cancellation probe. | [Read back the affected object or index](#probe-cancellation-and-verify-durable-state) before deciding whether to submit the write again. |
+
 | Route | Product permission | Evidence returned |
 | --- | --- | --- |
 | `GET /v1/operations/diagnostics/server` | `DIAGNOSTICS_READ`, `SECURITY_ADMIN`, or `SERVER_ADMIN` | Aggregate and per-component readiness for the receiving backend. |

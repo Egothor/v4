@@ -5,15 +5,36 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-account-search-outline:</span> Search users</span>
 </div>
 
+## Run a search
+
+1. Open the search page supplied by your operator and [sign in](#sign-in) if your deployment requires it.
+2. Select an index or search group in **Index**.
+3. Enter a word you expect to find in **Search query**.
+4. Select **Search**. Look for matching documents in **Search results**.
+
+A matching document can appear with only a basic label. Some results also have a title, description, snippet, or link. See [Result has no preview](#result-has-no-preview) if you need more detail about a hit.
+
+[![Signed-in desktop search showing query rendered, the documentation demo index, ten hits on the first page, and fallback result metadata.](assets/screenshots/search-authenticated-results-desktop.png)](assets/screenshots/search-authenticated-results-desktop.png)
+
+*Figure 1. The first page of matches with basic result labels.*
+
+??? note "Search controls and screenshot evidence"
+    **Basic parameters** and **Bounded result window** adjust the request within server limits. Use the result window for paging. Interpretation of a query follows the backend's parser and index analyzer. See the [query lifecycle](../kernel/query-and-lifecycle.md).
+
+    The 1440 × 857 desktop capture shows the isolated document-server Compose build after password and TOTP sign-in. The query `rendered` returned 12 visible hits with hits 1–10 in the first window. The browser displayed fallback result metadata. The capture leaves the cause of the missing rich fields undetermined.
+
 ## Recognize the page and your session
 
-Open the gateway URL supplied by your operator. The top bar shows the project mark, language selector, and current session. In the illustrated local smoke the session is **Anonymous**; the index list therefore says **Index list unavailable** and the Search button is disabled. This is expected under the backend's required-authentication profile, not a missing index. The frontend does not show the raw credentials or source-store token.
+Check the session label in the top bar. With required sign-in, an **Anonymous** session shows **Index list unavailable** and disables **Search**.
 
 [![Desktop browser search page with an Anonymous session, empty query, unavailable index list, and disabled Search button.](assets/screenshots/search-anonymous-desktop.png)](assets/screenshots/search-anonymous-desktop.png)
 
-*Figure 1 — Real 1440 × 1000 desktop capture, published as a 1440 × 690 pixel PNG cropped below the footer without resampling or reconstructing the retained pixels. The capture uses the isolated document-server Compose profile with an anonymous session. No document text or secret is visible.*
+*Figure 2. Search page before sign-in.*
 
-Choose **English** or **Čeština** in the top bar. The selection changes UI labels. It does not change the analyzer used to index documents, grant access, or translate indexed content. The browser may keep a non-secret language preference locally; session and authorization stay with the backend.
+Choose **English** or **Čeština** to change the interface labels. Search still uses the selected index's analyzer and indexed content. The browser may remember your language preference.
+
+??? note "Session and screenshot evidence"
+    The isolated document-server Compose profile required authentication. The 1440 × 1000 desktop capture is published as a 1440 × 690 crop below the footer with the retained pixels unchanged. The frontend does not expose raw credentials or the source-store token. Session and authorization stay with the backend.
 
 ## Sign in
 
@@ -21,46 +42,53 @@ Select **Sign in** when the deployment offers local authentication. The local fo
 
 [![Desktop sign-in panel with provider buttons marked Not configured and blank username, password, and TOTP fields.](assets/screenshots/sign-in-desktop.png)](assets/screenshots/sign-in-desktop.png)
 
-*Figure 2 — Real desktop capture, 1440 × 1000, same isolated current-checkout compose build, local sign-in panel opened without entering credentials. This shows a form state, not proof of successful authentication.*
+*Figure 3. Local sign-in form and provider availability in the example deployment.*
+
+??? note "Sign-in screenshot evidence"
+    The 1440 × 1000 desktop capture shows the form opened without credentials entered in the same isolated Compose build. The separate results capture above shows the authenticated session.
 
 If the login fails, check the username, password, and current TOTP code and use **Recover account access** only if the operator has enabled that workflow. Contact an administrator for a locked, expired, or unprovisioned account. Do not send passwords, TOTP seeds, recovery material, or bearer tokens in support tickets. After a successful login, the session label changes and the client refreshes available index and capability information. A visible index is only an affordance; the backend still decides each search request.
 
 If a request that needs sign-in is rejected, check the session indicator after refreshing the page. A local session that has expired or been ended by an administrator can return the browser to **Anonymous**. Use **Sign in** again if you still expect access. If the problem recurs, report the time and any safe request reference to your operator. Administrators can check the [browser session inventory and audit](browser-session-administration.md).
 
-## Run a search
-
-1. Enter a query in **Search query**. Start with a simple term known to be present in the selected index. Query syntax and interpretation depend on the backend's parser and index analyzer; see [query execution](../kernel/query-and-lifecycle.md) for the library concepts.
-2. Select an index offered by the **Index** control. Its presence does not imply access to every document in another service or source store.
-3. Open **Basic parameters** or **Bounded result window** only when you need to adjust the request. Keep result windows within the configured server limits; do not treat large windows as bulk export.
-4. Select **Search**. The result list shows safe metadata the backend returned. If a rich card is `MATERIALIZED`, it can include a title, description, snippet, or display URL. `NO_PROJECTION` and `UNAVAILABLE` mean those fields are absent or unavailable at that boundary; the client must not reconstruct them from a source key or raw source data.
-
-[![Signed-in desktop search showing query rendered, the documentation demo index, ten hits on the first page, and fallback result metadata.](assets/screenshots/search-authenticated-results-desktop.png)](assets/screenshots/search-authenticated-results-desktop.png)
-
-*Figure 3 — Real 1440 × 857 desktop image from the same isolated build after local password and TOTP sign-in. The query `rendered` returned 12 visible hits, with hits 1–10 in the first window. The browser displayed fallback result metadata for this session; the screenshot does not establish why rich fields were unavailable.*
-
-The separate document-server smoke helper stored/indexed 133 synthetic documentation sources and verified 10 `MATERIALIZED` cards through its authorized HTTP path. The browser session above received fallback representations. Different credentials and routes can expose different materialization outcomes; neither screenshot nor helper count is a general guarantee of rich fields or disclosure rights.
-
 ## Interpret empty, denied, and error states
 
-An unavailable index list can mean the session is signed out, the account has no authorized open index, or the backend is unreachable. Check the session indicator first. If you are signed in and an expected index is unavailable, ask the operator to check your access and the index state. The server may also return `404` for an inaccessible index. See the [backend security rules](../search-server/security-model.md).
+### Can't select an index
 
-### Search completed with no results
+Check the session label first. If you are signed in and the index is still unavailable, ask your operator to check your access and whether the index is open and the service is reachable.
 
-The result panel says **No results were returned for this bounded result window** and shows the offset. If the offset is greater than zero, return to the first window. If that window is empty, confirm the index selection and try a simpler term you expect to find in that index. The outcome describes the hits visible to your session in the requested window. Content in another index or outside your access may still match.
+??? note "Index access diagnostics"
+    The backend can return `404` for an inaccessible index. See the [backend security rules](../search-server/security-model.md).
+
+### No results { #search-completed-with-no-results }
+
+If the search completed and the page is empty, check the selected index and return to the first page before changing the query. If the first page is empty, try a simpler word. The search covers only the selected target and the content available to your session.
 
 [![Signed-in desktop search for missingmarker in Console witness, with the no-results message and offset 0.](assets/screenshots/search-empty-results-desktop.png)](assets/screenshots/search-empty-results-desktop.png)
 
-*Figure 4 — Successful search with zero hits at offset 0. Cropped from a 1440 × 900 Chromium desktop capture to 1440 × 292.*
+*Figure 4. Search completed with an empty first page.*
+
+### Result has no preview
+
+Search can find a document even when the preview is missing. The preview uses the details available to your session. Opening the original document is a separate action and may require separate access.
+
+??? note "Result-card statuses and observed evidence"
+    A `MATERIALIZED` card can show fields such as title, description, snippet, or display URL. `NO_PROJECTION` and `UNAVAILABLE` identify absent or unavailable fields. The client must use returned fields and must not reconstruct missing card fields from source keys or raw source data.
+
+    The separate document-server smoke stored and indexed 133 synthetic documentation sources and verified 10 `MATERIALIZED` cards through its authorized HTTP path. The browser result in Figure 1 used fallback labels. The two observations apply to their own routes and credentials. See the [document-server smoke procedure](../search-server/deployment.md#run-the-isolated-functional-smoke).
 
 ### The search request failed
 
-The result panel shows **Not available** and a **Request failed** message. In the example below, typing a lone `(` produced status `422` and error code `QUERY_INVALID`. Complete or remove unmatched parentheses, then select **Search** again. If the syntax is valid but still rejected, check the query forms supported by the selected index or ask its operator. When escalating a persistent failure, share the status, error code and request ID shown in the panel. Keep credentials and sensitive query terms out of support tickets.
+If the panel says **Request failed**, check the query for unmatched parentheses or try a simple word, then select **Search** again. If the failure recurs, share the status, error code and request ID with your operator. Keep credentials and sensitive query terms out of support tickets.
 
 [![Signed-in desktop search for a lone opening parenthesis, showing Request failed, status 422, QUERY_INVALID, and a request ID.](assets/screenshots/search-invalid-query-desktop.png)](assets/screenshots/search-invalid-query-desktop.png)
 
-*Figure 5 — Rejected query with the diagnostic fields rendered by the browser. Cropped from a 1440 × 900 Chromium desktop capture to 1440 × 480.*
+*Figure 5. The error panel gives a request reference and diagnostic fields.*
 
-Figures 4 and 5 come from the production Angular build served alongside a fresh standalone Search Server on the same origin. An ordinary signed-in account searched a synthetic index containing one document. The observed sequence was `witnessmarker` (HTTP 200, one hit), `missingmarker` (HTTP 200, zero hits), `(` (HTTP 422, no previous hits displayed), and `witnessmarker` again (HTTP 200, one hit).
+??? note "Empty-window and query-error evidence"
+    Figures 4 and 5 come from the production Angular build served alongside a fresh standalone Search Server on the same origin. Their 1440 × 292 and 1440 × 480 images are crops from 1440 × 900 Chromium captures. The empty-window panel reports **No results were returned for this bounded result window** and offset 0. The rejected lone `(` produced **Not available**, HTTP `422`, and `QUERY_INVALID`.
+
+    An ordinary signed-in account searched a synthetic index containing one document. The observed sequence was `witnessmarker` (HTTP 200, one hit), `missingmarker` (HTTP 200, zero hits), `(` (HTTP 422, no previous hits displayed), and `witnessmarker` again (HTTP 200, one hit).
 
 ### Use the search form with a keyboard
 

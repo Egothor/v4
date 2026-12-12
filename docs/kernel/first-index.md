@@ -7,6 +7,8 @@
 
 ## Run the supported example
 
+You will index three documents, close the kernel, then reopen the same index and search for `quick`. In the output, look for `reopen-generation=1`, `exact-hits=1`, and the logical document key `example-doc-001`.
+
 Use JDK 25 and the repository’s Gradle wrapper. Choose an unused directory beneath `build/` and run from the repository root:
 
 ```console

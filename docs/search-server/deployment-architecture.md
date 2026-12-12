@@ -1,5 +1,11 @@
 # Application cooperation and deployment
 
+<div class="eg-page-meta" markdown="span" role="group" aria-label="Page classification">
+  <span class="eg-page-badge eg-page-badge--architecture">Architecture</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-sitemap-outline:</span> Architects</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-rocket-launch-outline:</span> Deployers</span>
+</div>
+
 This architecture reference maps the source-enabled single-node assembly in `packaging/deployments/egothor-v4-document-server.compose.yaml`. Use it to decide which HTTP interfaces to expose, where files are mounted, and which service owns each authorization decision. The [deployment procedure](deployment.md) provides the installation and startup steps.
 
 The two views use selected ArchiMate 3.2 elements and relationships. The application view describes who provides and consumes each interface. The technology view describes where software and configuration run. The [architecture map](../architecture-map.md) provides the wider product orientation, including the embeddable library.

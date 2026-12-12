@@ -1,5 +1,11 @@
 # Restore Search Server state and key custody together
 
+<div class="eg-page-meta" markdown="span" role="group" aria-label="Page classification">
+  <span class="eg-page-badge eg-page-badge--operations">Recovery procedure</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-cog-outline:</span> Operators</span>
+  <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-shield-account-outline:</span> Administrators</span>
+</div>
+
 A backup is usable when the restored process can open its durable state, resolve the same key references, and authenticate and authorize the intended subjects. This guide covers the standalone Search Server with the bundled ZeroEcho provider. For the source-enabled deployment, add the Document Server volumes and the shared public verification descriptor using the [five-volume recovery procedure](../document-store/backup-and-restore.md#the-five-volume-compose-recovery-unit).
 
 ## Capture one coherent recovery set

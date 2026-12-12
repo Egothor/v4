@@ -8,9 +8,17 @@
 
 ## Choose the supported topology
 
+| Goal | Start here |
+| --- | --- |
+| Start a standalone Search Server | [Bootstrap and start the standalone server](standalone-restart.md#bootstrap-and-start). |
+| Try source-backed search locally | [Preview the source-enabled Compose demonstration](#preview-before-starting). The smoke helper builds and starts a disposable default-domain assembly. |
+| Install offline | [Prepare the air-gapped distribution](air-gapped-deployment.md) before transferring it to the target host. |
+
+Use the [durable deployment guidance](#configure-a-durable-deployment) for a persistent source-enabled installation with a managed TLS boundary.
+
 ```mermaid
 flowchart LR
-    Browser[Browser] --> Gateway[Same-origin gateway and TLS boundary]
+    Browser[Browser] -->|local HTTP| Gateway[Same-origin gateway]
     Gateway -->|/v1| Backend[Search backend]
     Backend -->|internal HTTP| DS[Document server]
     Backend --> Index[(Kernel indexes and catalog)]
@@ -18,9 +26,9 @@ flowchart LR
     Backend -->|public verification descriptor only| DS
 ```
 
-*Figure 1 — The current checkout's release-aligned local assembly.* The gateway serves static assets and forwards API traffic. The backend owns index policy and target-index mutations; the document server owns source objects and their disclosure audit. The diagram does not claim that the example gateway provides a production TLS configuration. Host-mounted source and audit volumes are intentionally separate.
+*Figure 1 — The current checkout's release-aligned local assembly.* The gateway serves static assets and forwards API traffic. The backend owns index policy and target-index mutations. The document server owns source objects and their disclosure audit. Host-mounted source and audit volumes are intentionally separate.
 
-`packaging/deployments/egothor-v4-document-server.compose.yaml` is the release-aligned local assembly. It starts `egothor-backend`, `egothor-gateway`, and `egothor-document-server` on an internal network. The gateway maps host port `8443` to its container port `8080`; this example speaks HTTP on localhost despite the port number. The document server's host binding is loopback-only for local helper use, not a production public route. The backend reaches it at `http://egothor-document-server:8081` inside the compose network.
+`packaging/deployments/egothor-v4-document-server.compose.yaml` is the release-aligned local assembly. It starts `egothor-backend`, `egothor-gateway`, and `egothor-document-server` on an internal network. The gateway publishes host port `8443` to container port `8080` and serves HTTP. The smoke helper connects to `http://127.0.0.1:8443`, and the default Compose gateway mapping leaves the host address unspecified. The document server publishes its host port on loopback for local helper use. The backend reaches it at `http://egothor-document-server:8081` inside the Compose network.
 
 Use the [deployment architecture](deployment-architecture.md) to check which interface each caller uses and which configuration and state each container needs.
 
@@ -43,6 +51,8 @@ Plan mode does not start containers, issue tokens, index documents, search, or c
 
 ## Run the isolated functional smoke
 
+Before using `--run`, confirm the `document-server` profile, the intended gateway bind address and published ports, and that the [fixed Compose subnet](#readiness-and-failure-handling) is free. The local helper expects HTTP at `http://127.0.0.1:8443` by default.
+
 Provide `EGOTHOR_ZEROECHO_KEYRING_PASSWORD` through protected process environment or the deployment secret facility; use a different high-entropy secret for each disposable new state root and preserve it for every restart of that state. Then run:
 
 ```bash
@@ -56,10 +66,6 @@ The helper creates a temporary bootstrap configuration, builds images, bootstrap
 An isolated local run exited `0` with `K11m6 document-server-enabled smoke PASS`. It reported gateway health `204`, backend session `200`, document-server readiness `200`, 133 sources stored and indexed with zero source failures, 10 search hits, 10 `MATERIALIZED` cards, and UI `200`. The run used a disposable copy of the compose file with a free `10.89.26.0/24` subnet, matched trusted-proxy configuration, project name `egothor-docs-27`, and loopback host ports `18443` and `18081`. These are test-environment adjustments, not defaults of the published compose file. The result demonstrates the stated local flow and does not establish other deployment configurations.
 
 The generated root API key is assembled only in helper memory from the caller-owned bootstrap suffix and returned credential ID. The helper does not print the complete key or document-server token. Avoid placing either in committed properties, compose files, shell history, screenshots, or shared logs. The keyring password is a separate secret: losing it prevents reopening the encrypted keyring. Never try to repair an initialized state by clearing the state root.
-
-For a backend-only installation, the [standalone restart rehearsal](standalone-restart.md) shows a complete local properties file and verifies startup, durable search and audit readback.
-
-For a host without access to build repositories, follow the [air-gapped installation guide](air-gapped-deployment.md) to prepare and verify a runnable distribution before transfer.
 
 ## Configure a durable deployment
 

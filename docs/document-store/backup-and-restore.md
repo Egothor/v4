@@ -6,6 +6,13 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-shield-account-outline:</span> Administrators</span>
 </div>
 
+## Choose the recovery plan
+
+| Topology | Capture coherently | Restore in isolation | Accept before traffic |
+| --- | --- | --- | --- |
+| Standalone Search Server | Capture [backend state and matching key custody](../search-server/backup-key-custody.md#capture-one-coherent-recovery-set). | Reopen an [isolated state root](../search-server/backup-key-custody.md#reopen-and-verify-before-allowing-traffic) with the recovered configuration and keys. | Check readiness, authentication, authorized search, and the backend audit chain. Reconcile security changes since capture. |
+| Source-enabled deployment | Include the Document Server and its verification material. For the shipped Compose profile, capture the [five-volume recovery unit](#the-five-volume-compose-recovery-unit), deployed configuration, and matching backend key custody. | Use the [stopped-writer export and import procedure](#stopped-writer-export-and-import-with-podman) for the shipped profile. | Apply all five [restore acceptance checks](recovery-acceptance.md#the-acceptance-boundary), including current and historical reads and both audit owners. |
+
 A source-store backup is **not** a copy of the largest segment or latest-looking catalog filename. The selected `current` pointer identifies a generation root; that root references catalog pages and sealed payload segments. Historical versions and retained generations may reference older segments. Source disclosure is also governed by domain policy and a separate audit trail. A usable restored service therefore needs both byte-level consistency and the authority material needed to make the same decisions.
 
 ```mermaid

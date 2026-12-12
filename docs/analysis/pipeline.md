@@ -19,6 +19,13 @@ flowchart TB
 
 *Figure 1 — The ingest boundary.* Extraction produces text and provenance; analysis turns selected text into normalized terms; indexing stores term evidence. The figure does not imply that every extractor supports every format or that a parser can run without limits. An application must decide which extracted fields map to which index fields.
 
+Suppose `# Search Guide`, the heading in the [Markdown walkthrough](markdown-extraction.md), arrives in a UTF-8 file. Follow it through the four stages.
+
+1. **Decode.** The caller decodes the file's bytes to characters. Check decoding first if characters are already garbled in the text.
+2. **Extract.** The Markdown extractor returns `Search Guide` as a `heading` value. If the heading is missing, check extraction and the mapping from the extracted value to an index field.
+3. **Analyze.** If the application selects that field and uses a plain-text analyzer with lowercase filtering, it emits `search` and `guide`. If a query word does not match the stored terms, compare the index and query analyzers.
+4. **Index.** The kernel stores the term evidence for the selected field. Source-file storage remains a separate responsibility.
+
 Source decoding owns character-set decisions and malformed-byte policy. Format extraction owns document structure, field values, provenance, truncation, and diagnostics. Linguistic analysis owns token positions, normalized bytes, alternatives, and analyzer identity. The kernel index owns deterministic term hashes, local document IDs, postings, and publication. Keeping these boundaries separate prevents a PDF parser upgrade from being confused with a posting-format change, or a stemmer-model change from silently reusing incompatible old terms.
 
 A query and an indexed field must agree on analysis identity. If tokenization, lowercase behavior, stoplist, Radixor model, or another term-producing option differs, an identical visible word may produce a different key. The descriptor/fingerprint mechanism records configuration identity; it is not merely a display language tag. [Tokenization and filter execution](tokenization-and-filters.md) details the current UTF-8 tokenizer, stage order, preserved positions, resource bounds, and cost model. The [Radixor chapter](radixor.md) gives a detailed example of a model-bound filter.

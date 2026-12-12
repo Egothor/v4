@@ -8,6 +8,17 @@
 
 A source key is the caller's durable name for one original source **inside one document-store domain**. It is not a kernel document key, a URL fetch instruction, a filesystem path, a file-version ID, or a barrel-local document ID. One source key resolves to one internal stored item; that item can have successive item versions, each with one or more file entries and file versions. The current catalog generation selects the current item version, while retained earlier versions remain addressable under historical-read authority.
 
+The [two-version recovery template](recovery-acceptance.md#prepare-a-two-version-witness-before-capture) uses the source key `synthetic/recovery-witness` and file entry `fle-recovery-main` for both writes. After the second write, the template expects these results.
+
+| Template item version | Template file version | Expected bytes | Read operation |
+| --- | --- | --- | --- |
+| `ivn-recovery-1` | `fvn-recovery-1` | `alpha` | Historical read with `versionId: ivn-recovery-1` |
+| `ivn-recovery-2` | `fvn-recovery-2` | `bravo` | Current read with the source key and file entry |
+
+An equivalent HTTP client exercise observed `bravo` from the current read and `alpha` from the historical read of version 1, both before and after the isolated restore.
+
+Supply the **item-version ID** as `versionId` when you [request historical bytes](source-key-route-reference.md#read-current-or-historical-bytes). A source write publishes a Document Store catalog state. Making that version searchable requires a separate [target-index write](backend-handoff.md#index-current-sources-under-two-authorities).
+
 <div class="eg-tech-diagram" markdown="1">
 
 ![Exact source-key bytes select a hash slot and collision chain; byte equality resolves an internal item whose current and retained versions refer to file versions in sealed segments.](assets/images/source-identity-map.svg){ width="100%" }

@@ -5,36 +5,40 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-shield-account-outline:</span> Administrators</span>
 </div>
 
-!!! note "Scope of live verification"
-    The standalone walkthroughs cover index creation and opening, ordinary-user denial, planned closure and reopening, and both outcomes of a consistency check. The label-policy capture shows the form before submission.
-
 ## Enter the console
 
-Navigate to `/console` on the same origin as the search page. A current authenticated session with the `adminConsole` capability is required for useful pages. When the current session is anonymous, the route presents a safe denial message and a **Return to search** link:
+Navigate to `/console` on the same origin as the search page. Sign in with an account authorized for the console. An anonymous session sees an access message and a **Return to search** link.
 
 [![EGOTHOR administrator console at desktop width, showing that features are available only to authorized administrators.](assets/screenshots/console-anonymous-desktop.png)](assets/screenshots/console-anonymous-desktop.png)
 
-*Figure 1 — Real 1440 × 1000 capture from the isolated document-server Compose profile with an anonymous session. The published PNG is a 1440 × 415 pixel crop ending below the privacy notice; the retained pixels were not resampled or reconstructed. The shell can load without granting a privileged view. This image is evidence of the UI state only; it is not a backend policy test.*
+*Figure 1. The console prompts an anonymous visitor to return to search.*
 
 Sign in from the [user page](user-guide.md), then return to the console. The route is lazy loaded and its navigation entries are filtered by capability hints. Disabled or absent entries should prompt an authority review, not a local browser workaround. A section identifier in the URL selects a console page, so a bookmarked section can reopen after refresh when the current session still has access.
 
 [![Authenticated console desktop overview with navigation groups and READY liveness and readiness summaries.](assets/screenshots/console-authenticated-desktop.png)](assets/screenshots/console-authenticated-desktop.png)
 
-*Figure 2 — Real 1440 × 857 desktop image after disposable local-admin password and TOTP sign-in. The operations overview displayed `SUCCESS` and `READY` summaries. This is a safe local test state, not a production availability statement.*
+*Figure 2. A signed-in administrator can see the operations overview and readiness summary.*
+
+??? note "Session screenshots and scope of live verification"
+    Figure 1 comes from a 1440 × 1000 capture in the isolated document-server Compose profile. Its 1440 × 415 PNG crop ends below the privacy notice and retains the original pixels. It records an anonymous UI state. Figure 2 is a 1440 × 857 desktop image from a disposable local-admin password and TOTP session, which displayed `SUCCESS` and `READY`.
+
+    The standalone walkthroughs cover index creation and opening, ordinary-user denial, planned closure and reopening, and both outcomes of a consistency check. The label-policy capture shows the form before submission.
 
 ## Choose the task
 
-The current console groups the following route-backed views. Names and availability depend on current session capabilities and backend configuration.
+The console shows actions available to your session. After an action, refresh the relevant view and confirm the resulting state.
 
-| Group | Typical task | Backend confirmation |
+| I want to | Where to go | What to check |
 | --- | --- | --- |
-| Overview and operations | Health/readiness, active requests, diagnostics | Readiness and bounded diagnostic routes |
-| Index management | List, create, open/close, auto-start, metaindexes | Index lifecycle and search-group routes |
-| Security administration | Subjects, groups, roles, session assurance, browser sessions, recovery | Security route result and audit summary |
-| Access policy | Index ACLs, labels/integrity, conflict policy, document-server domain policy | Effective security policy readback |
-| Identity and credentials | API keys, account security, external bindings, enrollment, trusted proxy status | Credential/binding inventory and session summary |
-| Pipelines and keys | Components, template lifecycle, binding, key inventory | Active template fingerprint and safe provider inventory |
-| Audit | Bounded redacted audit summaries | Authorized audit-read route |
+| Check whether the service is ready | **Overview and operations → Health and readiness** | Check readiness separately from liveness. Open **Active requests** or **Server diagnostics** for more detail. |
+| Create an index | **Index management → Create index** | The new index appears as `CLOSED` in **Indexes**. |
+| Open or close an index | **Index management → Indexes → View** | Refresh the row to confirm `OPEN` or `CLOSED`. Check search access separately with the intended user's permissions. |
+| Create or change a search group | **Index management → Metaindexes** | Refresh the group and its visible members. Use a separate search account to check the results it can see. |
+| Change a role or end a session | **Security administration → Roles and permissions** or **Browser sessions** | Refresh the assignment or session inventory and check the affected user's access separately. |
+| Change index or source policy | **Access policy**, then the relevant policy page | Read back the saved policy and check the expected allowed and denied outcomes with separate subjects. |
+| Inspect credentials or sign-in bindings | **Identity and credentials → API keys** or **External identity bindings** | Refresh the inventory and inspect the intended credential or binding. Use session status for a trusted-proxy check. |
+| Bind an analyzer template | **Pipelines and keys → Index template bindings** | Before **Confirm bind**, check the version and compare the selected fingerprint with the preview. Then check the success notice and the expected index and state in **Binding result**. |
+| Review an audited action | **Audit → Audit summaries** | Find the record by request ID and check its outcome. |
 
 Use the [metaindex administration walkthrough](metaindex-administration.md) to create a named search group, manage its members, and verify search under a separate account.
 
@@ -42,17 +46,22 @@ Use the [browser session walkthrough](browser-session-administration.md) to dist
 
 Use the [local role walkthrough](local-role-administration.md) to grant and revoke direct-search delegation and verify its effect separately from the index's access policy.
 
-For **Create index**, first choose the supported standard preset and a real owner. The backend validates the request. After creation, use the index list to inspect state, then open it when the operator policy permits. A listed or owned index is not automatically searchable: accepted-authentication policy, BLP, Biba, compartments, conflict rules, ACL/RBAC, and runtime state still apply. The detailed, source-checked [administration procedure](../search-server/administration.md) explains the corresponding API workflow.
+For **Create index**, use the supported standard preset and select a real owner. Expect `CLOSED` after creation. Open the index as a separate action when the operator policy permits, then refresh **Indexes** to confirm `OPEN`. To confirm that an ordinary user can search it, run a known query in a separate session with that user's permissions.
 
 [![Authenticated Indexes section listing idx-docs-demo as OPEN and Available with a View action.](assets/screenshots/console-indexes-desktop.png)](assets/screenshots/console-indexes-desktop.png)
 
-*Figure 3 — Real 1440 × 857 desktop index-list image from the isolated demo. The single `idx-docs-demo` row was open and searchable for the signed-in test administrator; other subjects can see different state or no row.*
+*Figure 3. The index list shows the open demo index for the signed-in administrator.*
 
 For **Access policy**, review the effective label ranks and compartment sets before editing; record a reason and test one allowed and one denied subject after the change. The console's controls do not override the [server security model](../search-server/security-model.md). Index-level security and document-server source-object policy are separate decisions. Never downgrade a label merely to make a demonstration search pass.
 
 [![Authenticated Labels and integrity policy section showing confidentiality and integrity review forms and the level registry replacement area.](assets/screenshots/console-labels-desktop.png)](assets/screenshots/console-labels-desktop.png)
 
-*Figure 4 — Real 1440 × 857 desktop policy-form image. The default rank `0` and visible rule names are test-state values, not recommended production classifications. No form was submitted during capture.*
+*Figure 4. Review the labels and integrity policy before submitting a change.*
+
+??? note "Index-policy and screenshot evidence"
+    Figures 3 and 4 are 1440 × 857 desktop images from the isolated demo. The `idx-docs-demo` row showed `OPEN` and search available for the test administrator. Other subjects can see a different state or no row. The rank `0` and rule names shown in the policy form are fixture values. The form was left unsubmitted.
+
+    Search still depends on accepted-authentication policy, BLP, Biba, compartments, conflict rules, ACL/RBAC, and runtime state. See the [API administration procedure](../search-server/administration.md).
 
 For **Pipelines and keys**, use [Preview and bind a pipeline template](#preview-and-bind-a-pipeline-template) to review a version before binding a compatible snapshot. Key inventory shows safe metadata. Move API credential material to an approved secret manager at creation time and keep it out of screenshots and audit logs.
 

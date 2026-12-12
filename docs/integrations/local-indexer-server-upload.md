@@ -5,6 +5,11 @@
   <span class="eg-page-badge eg-page-badge--audience"><span aria-hidden="true">:material-cog-outline:</span> Operators</span>
 </div>
 
+!!! note "Resuming after a failure"
+    Preserve the server, target index, URL mapping, key strategy, source snapshot and state file. Check that the original state file exists before using `--resume`.
+
+    The server may have accepted a document whose final outcome is missing from local progress. If acceptance is uncertain, check the target independently using the expected logical key and available server evidence before deciding whether to resend. Follow the [resume procedure](#resume-with-the-same-configuration) and the [lost-response walkthrough](#recover-after-the-server-accepted-a-document).
+
 The indexer sends one raw source per request in an EGDS v1 frame. The server validates the request, extracts searchable text, and applies the index mutation. The CLI writes local progress after a response provides the final document status. See [local indexing and upload boundaries](local-indexer.md) and the [EGDS framing and response contract](../search-server/raw-source-ingestion-api.md).
 
 For an office-format batch or a known legacy text encoding, use the [office and legacy-text walkthrough](local-indexer-office-and-charset.md).

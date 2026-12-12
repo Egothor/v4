@@ -8,6 +8,17 @@
 
 This reference describes the **document server's** source-key routes. It does not grant a browser direct access to stored source bytes. A backend API key and a document-server bearer token are different credentials. A source-token issuer must authorize the requested operation, and the document server must have ready public verification material, a configured source domain, and a working audit path. The default-domain route tests below are deterministic in-process integration tests. A narrower independent HTTP client check against the isolated local compose profile is recorded at the end of this chapter; neither is a transcript from a customer environment.
 
+To build a client, select an operation and use a **document-server bearer token** scoped to it.
+
+| Operation | Token operation | Identity to send |
+| --- | --- | --- |
+| [Store a version](#store-one-source-version) | `DOCUMENT_STORE` | Source key, new item-version ID, file-entry ID, and new file-version ID |
+| [Read current bytes](#read-current-or-historical-bytes) | `DOCUMENT_READ_CURRENT` | Source key and file-entry ID |
+| [Read historical bytes](#read-current-or-historical-bytes) | `DOCUMENT_READ_HISTORICAL` | Source key, file-entry ID, and item-version ID as `versionId` |
+| [Request a snippet](#request-a-bounded-snippet-projection) | `DOCUMENT_READ_SNIPPET` | Source key and file-entry ID |
+
+To assess the disclosure boundary, start with the [independent-client verification checklist](#verification-checklist-for-an-independent-client). Compare the expected and observed statuses in the deployment profile you are assessing.
+
 ## Common transport contract
 
 All eight paths below accept a JSON request body of at most **131,072 bytes** and return `application/json; charset=utf-8`. The route parses JSON after UTF-8 conversion and validates required string lengths. Its 16,384-character `sourceKey` parser bound is wider than the source-key model's **8,192 canonical UTF-8 byte** bound; a string inside the former can fail at runtime with `422`. Deployment settings may impose further limits. Requests use `Authorization: Bearer <REDACTED_SOURCE_TOKEN>`. The bearer parser requires that exact prefix, trims the token, rejects an empty token, and enforces a 32,768-character bound. Do not copy tokens into examples, browser storage, request logs, or diagnostics.

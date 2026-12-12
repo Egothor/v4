@@ -10,6 +10,8 @@
 
 The layout has three nested addresses: a **file offset** locates a named region inside the `.gdbb` barrel; a **payload offset** locates one logical posting page inside the payload region; a **lane offset** locates encoded document, occurrence-count, or position-reference bytes inside that logical page. Each address is interpreted relative to its own layout region. Applications integrate through the [public API](public-api.md). This chapter describes an internal, versioned byte format.
 
+Read the [posting layout comparison](posting-layout.md) when working with compact resident slices. The [two-page construction](#worked-construction-one-term-two-codecs-two-pages) shows how the G5 page budget and encoded payload advance separately.
+
 ## What is stored in each file
 
 <div class="eg-tech-diagram" markdown="1">
